@@ -442,7 +442,7 @@ const Explore = () => {
                 <Box
                   sx={{
                     display: 'grid',
-                    gap: { xs: 0.5, sm: 2 },
+                    gap: { xs: 0, sm: 2 },
                     gridTemplateColumns: {
                       xs: '1fr',
                       sm: 'repeat(2, 1fr)',

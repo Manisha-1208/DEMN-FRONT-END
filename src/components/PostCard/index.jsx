@@ -74,7 +74,6 @@ const StyledPostCard = styled(Card, {
   shouldForwardProp: (prop) => prop !== 'clickable',
 })(({ theme, clickable }) => ({
   background: theme.palette.background.paper,
-  border: `1px solid ${theme.palette.divider}`,
   overflow: 'hidden',
   transition: 'box-shadow 0.2s ease',
   display: 'flex',
@@ -85,15 +84,18 @@ const StyledPostCard = styled(Card, {
   // GPU acceleration
   willChange: 'auto',
   transform: 'translateZ(0)',
-  borderRadius: theme.spacing(1.25),
-  margin: theme.spacing(0.75, 1),
-  borderLeft: `1px solid ${theme.palette.divider}`,
-  borderRight: `1px solid ${theme.palette.divider}`,
-  marginBottom: theme.spacing(0.75),
-  // Tablet and up: tighten inline spacing (parent layouts already add gutters)
+  // Mobile: Edge-to-edge design with seamless stacking (Instagram-like)
+  // Only use borderTop - the next card's borderTop acts as separator
+  borderRadius: 0,
+  margin: 0,
+  border: 'none',
+  borderTop: `1px solid ${theme.palette.divider}`,
+  // Last card needs borderBottom - but this is handled at page level if needed
+  // Tablet and up: Restore card-like appearance with rounded corners, margins, and full borders
   [theme.breakpoints.up('sm')]: {
-    marginInline: 0,
+    borderRadius: theme.spacing(1.25),
     marginBottom: theme.spacing(1.25),
+    border: `1px solid ${theme.palette.divider}`,
   },
   // Only enable hover effects on non-touch devices
   '@media (hover: hover) and (pointer: fine)': {
@@ -203,19 +205,19 @@ const StyledActions = styled(Box)(({ theme }) => ({
 const StyledActionButton = styled(IconButton, {
   shouldForwardProp: (prop) => prop !== 'liked' && prop !== 'factcheck',
 })(({ theme, liked, factcheck }) => ({
-  // Mobile: larger touch targets (44px recommended minimum)
-  width: 40,
-  height: 40,
-  padding: theme.spacing(1),
+  // Mobile: 44x44px touch targets (WCAG 2.5.5 AAA accessibility compliance)
+  width: 44,
+  height: 44,
+  padding: theme.spacing(1.25),
   color: liked ? theme.palette.error.main : theme.palette.text.primary,
   transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
   position: 'relative',
   overflow: 'hidden',
-  // Desktop: slightly smaller
+  // Desktop: can be slightly smaller since mouse precision is higher
   [theme.breakpoints.up('sm')]: {
-    width: 36,
-    height: 36,
-    padding: theme.spacing(0.5),
+    width: 40,
+    height: 40,
+    padding: theme.spacing(1),
   },
   ...(liked && {
     animation: `${heartBeat} 0.6s cubic-bezier(0.4, 0, 0.2, 1)`,
@@ -678,7 +680,7 @@ const PostCard = ({ item, type, onUpdate, onClick }) => {
 
         {/* Actions */}
         <StyledActions>
-          <Stack direction="row" spacing={{ xs: 1.5, sm: 2 }} alignItems="center">
+          <Stack direction="row" spacing={{ xs: 2, sm: 2 }} alignItems="center">
             <StyledActionButton
               onClick={handleLike}
               liked={localLiked}
@@ -686,7 +688,7 @@ const PostCard = ({ item, type, onUpdate, onClick }) => {
               title={localLiked ? 'Unlike' : 'Like'}
               aria-label={localLiked ? 'Unlike' : 'Like'}
             >
-              {localLiked ? <FavoriteIcon sx={{ fontSize: 20 }} /> : <FavoriteBorderIcon sx={{ fontSize: 20 }} />}
+              {localLiked ? <FavoriteIcon sx={{ fontSize: { xs: 22, sm: 20 } }} /> : <FavoriteBorderIcon sx={{ fontSize: { xs: 22, sm: 20 } }} />}
             </StyledActionButton>
             <StyledActionButton
               title="Comment"
@@ -696,14 +698,14 @@ const PostCard = ({ item, type, onUpdate, onClick }) => {
                 setShowCommentsModal(true);
               }}
             >
-              <CommentIcon sx={{ fontSize: 20 }} />
+              <CommentIcon sx={{ fontSize: { xs: 22, sm: 20 } }} />
             </StyledActionButton>
             <StyledActionButton
               title="Share"
               disabled={isClickable}
               onClick={(e) => e.stopPropagation()}
             >
-              <ShareIcon sx={{ fontSize: 20 }} />
+              <ShareIcon sx={{ fontSize: { xs: 22, sm: 20 } }} />
             </StyledActionButton>
             {factCheck &&
               factCheck.status &&
@@ -728,7 +730,7 @@ const PostCard = ({ item, type, onUpdate, onClick }) => {
             disabled={isClickable}
             onClick={(e) => e.stopPropagation()}
           >
-            <BookmarkBorderIcon sx={{ fontSize: 20 }} />
+            <BookmarkBorderIcon sx={{ fontSize: { xs: 22, sm: 20 } }} />
           </StyledActionButton>
         </StyledActions>
 

@@ -559,7 +559,7 @@ const Feed = () => {
               sx={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: { xs: 0.5, sm: 1.5 },
+                gap: { xs: 0, sm: 1.5 },
               }}
             >
               {feedItems.map((item) => (
