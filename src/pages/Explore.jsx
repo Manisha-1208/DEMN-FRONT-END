@@ -1,0 +1,723 @@
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Box,
+  TextField,
+  InputAdornment,
+  IconButton,
+  Typography,
+  Avatar,
+  Button,
+  Tabs,
+  Tab,
+  Stack,
+  Chip,
+  alpha,
+  useTheme,
+  useMediaQuery,
+  CircularProgress,
+} from '@mui/material';
+import {
+  Search as SearchIcon,
+  Clear as ClearIcon,
+  Person as PersonIcon,
+  GridView as GridIcon,
+  Explore as ExploreIcon,
+  VerifiedUser as VerifiedIcon,
+} from '@mui/icons-material';
+import { socialAPI, usersAPI } from '../services/api';
+import { useInfiniteContent } from '../hooks/useInfiniteContent';
+import PostCard from '../components/PostCard';
+import { SkeletonExplore, EmptyState } from '../components/feedback';
+
+// Animation variants - Disabled for mobile performance
+const containerVariants = {
+  hidden: { opacity: 1 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0,
+      delayChildren: 0,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 1 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0,
+    },
+  },
+};
+
+const MotionBox = motion.create(Box);
+
+const Explore = () => {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState(0); // 0 = Content, 1 = Users
+  const [userSearchResults, setUserSearchResults] = useState([]);
+  const [isSearchingUsers, setIsSearchingUsers] = useState(false);
+  const [userSearchError, setUserSearchError] = useState(null);
+
+  // Memoized onUpdate callback
+  const handlePostUpdate = useCallback(() => {
+    // Use invalidateQueries to force a refetch even if data is considered "fresh"
+    // This is critical for delete operations where stale data causes broken UI
+    queryClient.invalidateQueries({ queryKey: ['explore'] });
+  }, [queryClient]);
+
+  // Infinite content hook for posts/reels
+  const {
+    contentItems: exploreItems,
+    isLoadingInitial,
+    isFetchingNextPage,
+    hasNextPage,
+    error,
+    status,
+    refetch,
+    observerTarget,
+  } = useInfiniteContent(
+    'explore',
+    (page) => socialAPI.getExplore(page),
+    {
+      pageSize: 12,
+      enabled: true,
+      staleTime: 60000,
+      cacheTime: 300000,
+    }
+  );
+
+  // Set page title
+  useEffect(() => {
+    document.title = 'Explore';
+  }, []);
+
+  // Search users when query changes and tab is Users
+  useEffect(() => {
+    const searchUsers = async () => {
+      if (activeTab !== 1 || !searchQuery.trim()) {
+        setUserSearchResults([]);
+        return;
+      }
+
+      setIsSearchingUsers(true);
+      setUserSearchError(null);
+
+      try {
+        const response = await usersAPI.searchUsers(searchQuery.trim());
+        setUserSearchResults(response.data.users || []);
+      } catch (err) {
+        console.error('User search failed:', err);
+        setUserSearchError('Failed to search users');
+        setUserSearchResults([]);
+      } finally {
+        setIsSearchingUsers(false);
+      }
+    };
+
+    const debounceTimer = setTimeout(searchUsers, 300);
+    return () => clearTimeout(debounceTimer);
+  }, [searchQuery, activeTab]);
+
+  // Listen for content processing completion
+  useEffect(() => {
+    const handleContentComplete = (event) => {
+      const { verificationStatus } = event.detail;
+      if (verificationStatus === 'not_applicable') {
+        queryClient.invalidateQueries({ queryKey: ['explore'] });
+      }
+    };
+
+    window.addEventListener('content-processing-complete', handleContentComplete);
+    return () => {
+      window.removeEventListener('content-processing-complete', handleContentComplete);
+    };
+  }, [queryClient]);
+
+  // Filter content based on search query (for Content tab)
+  const filteredContent = useMemo(() => {
+    if (activeTab !== 0 || !searchQuery.trim()) {
+      return exploreItems;
+    }
+
+    const query = searchQuery.toLowerCase();
+    return exploreItems.filter((item) => {
+      const username = item.author?.username?.toLowerCase() || '';
+      const fullName = item.author?.full_name?.toLowerCase() || '';
+      const caption = item.caption?.toLowerCase() || '';
+
+      return (
+        username.includes(query) ||
+        fullName.includes(query) ||
+        caption.includes(query)
+      );
+    });
+  }, [searchQuery, exploreItems, activeTab]);
+
+  const shouldShowInfiniteScroll = activeTab === 0 && !searchQuery && hasNextPage;
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    // Client-side validation: Backend limits search to 100 chars
+    if (value.length > 100) {
+      return; // maxLength on input will prevent this, but double-check
+    }
+    setSearchQuery(value);
+  };
+
+  const clearSearch = () => {
+    setSearchQuery('');
+    setUserSearchResults([]);
+  };
+
+  const handleTabChange = (event, newValue) => {
+    setActiveTab(newValue);
+    // Don't clear search when switching tabs
+  };
+
+  if (isLoadingInitial && activeTab === 0) {
+    return <SkeletonExplore />;
+  }
+
+  if (status === 'error' && activeTab === 0) {
+    return (
+      <Box sx={{ width: '100%', p: { xs: 2, sm: 3 } }}>
+        <EmptyState
+          icon={
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+          }
+          title="Couldn't Load Content"
+          description={error?.response?.data?.error || 'Failed to load content'}
+          actionLabel="Try Again"
+          onAction={() => refetch()}
+        />
+      </Box>
+    );
+  }
+
+  return (
+    <Box
+      sx={{
+        width: '100%',
+        minHeight: '100vh',
+        position: 'relative',
+      }}
+    >
+      {/* Animated Background */}
+      <Box
+        sx={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: (theme) => theme.palette.mode === 'dark'
+            ? `radial-gradient(ellipse at 50% 0%, ${alpha(theme.palette.primary.main, 0.1)} 0%, transparent 50%)`
+            : `radial-gradient(ellipse at 50% 0%, ${alpha(theme.palette.primary.main, 0.05)} 0%, transparent 50%)`,
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      />
+
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 1,
+          px: { xs: 0, sm: 2, md: 3 },
+          pb: { xs: 10, sm: 4 },
+        }}
+      >
+        {/* Header Section */}
+        <Box
+          sx={{
+            pt: { xs: 2, sm: 3 },
+            pb: { xs: 1.5, sm: 2 },
+            px: { xs: 2, sm: 0 },
+            mb: { xs: 2, sm: 3 },
+          }}
+        >
+          {/* Page Title - Hidden on mobile for more space */}
+          <Box
+            sx={{
+              display: { xs: 'none', sm: 'flex' },
+              alignItems: 'center',
+              gap: 1.5,
+              mb: 2,
+            }}
+          >
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: 2,
+                background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: (theme) => `0 4px 12px ${alpha(theme.palette.primary.main, 0.3)}`,
+              }}
+            >
+              <ExploreIcon sx={{ color: 'white', fontSize: 20 }} />
+            </Box>
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight: 700,
+                background: (theme) => `linear-gradient(135deg, ${theme.palette.text.primary} 0%, ${theme.palette.primary.main} 100%)`,
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              Explore
+            </Typography>
+          </Box>
+
+          {/* Search Bar */}
+          <Box
+            sx={{
+              maxWidth: 600,
+              mx: 'auto',
+              mb: { xs: 1.5, sm: 2 },
+            }}
+          >
+            <TextField
+              fullWidth
+              value={searchQuery}
+              onChange={handleSearchChange}
+              placeholder={activeTab === 0 ? "Search posts..." : "Search users..."}
+              variant="outlined"
+              size={isMobile ? "small" : "medium"}
+              inputProps={{ maxLength: 100 }}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon
+                      sx={{
+                        color: 'text.disabled',
+                        fontSize: { xs: '1rem', sm: '1.25rem' },
+                      }}
+                    />
+                  </InputAdornment>
+                ),
+                endAdornment: searchQuery && (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={clearSearch}
+                      size="small"
+                      sx={{
+                        color: 'text.disabled',
+                        p: { xs: 0.5, sm: 1 },
+                        '&:hover': {
+                          bgcolor: 'error.main',
+                          color: 'error.contrastText',
+                        },
+                      }}
+                    >
+                      <ClearIcon fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '9999px',
+                  bgcolor: (theme) => alpha(theme.palette.background.paper, 0.8),
+                  backdropFilter: 'blur(10px)',
+                  transition: 'all 0.2s ease-out',
+                  '&:hover': {
+                    bgcolor: 'background.paper',
+                  },
+                  '&.Mui-focused': {
+                    bgcolor: 'background.paper',
+                    boxShadow: (theme) => `0 0 0 3px ${alpha(theme.palette.primary.main, 0.2)}`,
+                  },
+                },
+                '& .MuiInputBase-input': {
+                  fontSize: { xs: '0.875rem', sm: '0.9375rem' },
+                  py: { xs: 1, sm: 1.5 },
+                },
+              }}
+            />
+          </Box>
+
+          {/* Tabs */}
+          <Tabs
+            value={activeTab}
+            onChange={handleTabChange}
+            centered
+            sx={{
+              minHeight: { xs: 40, sm: 48 },
+              '& .MuiTabs-indicator': {
+                height: 3,
+                borderRadius: '3px 3px 0 0',
+                background: (theme) => `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+              },
+              '& .MuiTab-root': {
+                minHeight: { xs: 40, sm: 48 },
+                minWidth: { xs: 100, sm: 140 },
+                fontSize: { xs: '0.8rem', sm: '0.9rem' },
+                fontWeight: 600,
+                textTransform: 'none',
+                gap: 0.5,
+              },
+            }}
+          >
+            <Tab
+              icon={<GridIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />}
+              iconPosition="start"
+              label="Content"
+            />
+            <Tab
+              icon={<PersonIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />}
+              iconPosition="start"
+              label="Users"
+            />
+          </Tabs>
+        </Box>
+
+        {/* Content Area */}
+        <AnimatePresence mode="wait">
+          {activeTab === 0 ? (
+            /* Content Tab */
+            <MotionBox
+              key="content-tab"
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              exit={{ opacity: 0 }}
+            >
+              {/* Search Results Count */}
+              {searchQuery && activeTab === 0 && (
+                <Typography
+                  variant="body2"
+                  sx={{
+                    textAlign: 'center',
+                    color: 'text.secondary',
+                    mb: 2,
+                    px: 2,
+                  }}
+                >
+                  Found <strong>{filteredContent.length}</strong> result{filteredContent.length !== 1 ? 's' : ''}
+                </Typography>
+              )}
+
+              {searchQuery && filteredContent.length === 0 ? (
+                <EmptyState
+                  icon={
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                  }
+                  title="No Results Found"
+                  description={`No content found for "${searchQuery}"`}
+                  actionLabel="Clear Search"
+                  onAction={clearSearch}
+                />
+              ) : exploreItems.length === 0 ? (
+                <EmptyState
+                  icon={
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                  }
+                  title="No Content to Explore"
+                  description="Check back later for trending content"
+                  actionLabel="Refresh"
+                  onAction={() => refetch()}
+                />
+              ) : (
+                /* Content Grid - Responsive */
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gap: { xs: 0.5, sm: 2 },
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(2, 1fr)',
+                      md: 'repeat(3, 1fr)',
+                      lg: 'repeat(4, 1fr)',
+                    },
+                    maxWidth: 1400,
+                    mx: 'auto',
+                    px: { xs: 0, sm: 0 },
+                  }}
+                >
+                  {filteredContent.map((item, index) => (
+                    <MotionBox
+                      key={`${item.type}-${item.id}`}
+                      variants={itemVariants}
+                      transition={{ delay: Math.min(index * 0.03, 0.2) }}
+                    >
+                      <PostCard
+                        item={item}
+                        type={item.type}
+                        onUpdate={handlePostUpdate}
+                      />
+                    </MotionBox>
+                  ))}
+                </Box>
+              )}
+
+              {/* Infinite scroll trigger */}
+              {shouldShowInfiniteScroll && (
+                <Box
+                  ref={observerTarget}
+                  sx={{
+                    py: 4,
+                    textAlign: 'center',
+                  }}
+                >
+                  {isFetchingNextPage && (
+                    <CircularProgress size={32} />
+                  )}
+                </Box>
+              )}
+            </MotionBox>
+          ) : (
+            /* Users Tab */
+            <MotionBox
+              key="users-tab"
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              exit={{ opacity: 0 }}
+              sx={{
+                maxWidth: 600,
+                mx: 'auto',
+                px: { xs: 2, sm: 0 },
+              }}
+            >
+              {!searchQuery ? (
+                /* Empty state - prompt to search */
+                <Box
+                  sx={{
+                    textAlign: 'center',
+                    py: { xs: 6, sm: 8 },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 80,
+                      height: 80,
+                      borderRadius: '50%',
+                      bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      mb: 3,
+                    }}
+                  >
+                    <PersonIcon sx={{ fontSize: 40, color: 'primary.main' }} />
+                  </Box>
+                  <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
+                    Find People
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 300, mx: 'auto' }}>
+                    Search for users by their username or name to discover new creators
+                  </Typography>
+                  <Stack direction="row" spacing={1} justifyContent="center" flexWrap="wrap" useFlexGap>
+                    {['photographers', 'artists', 'creators'].map((term) => (
+                      <Chip
+                        key={term}
+                        label={term}
+                        variant="outlined"
+                        size="small"
+                        onClick={() => setSearchQuery(term)}
+                        sx={{
+                          cursor: 'pointer',
+                          '&:hover': {
+                            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
+                            borderColor: 'primary.main',
+                          },
+                        }}
+                      />
+                    ))}
+                  </Stack>
+                </Box>
+              ) : isSearchingUsers ? (
+                /* Loading state */
+                <Box sx={{ textAlign: 'center', py: 6 }}>
+                  <CircularProgress size={40} />
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+                    Searching users...
+                  </Typography>
+                </Box>
+              ) : userSearchError ? (
+                /* Error state */
+                <EmptyState
+                  icon={
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                    </svg>
+                  }
+                  title="Search Failed"
+                  description={userSearchError}
+                  actionLabel="Try Again"
+                  onAction={() => setSearchQuery(searchQuery)}
+                />
+              ) : userSearchResults.length === 0 ? (
+                /* No results */
+                <Box
+                  sx={{
+                    textAlign: 'center',
+                    py: { xs: 6, sm: 8 },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 64,
+                      height: 64,
+                      borderRadius: '50%',
+                      bgcolor: (theme) => alpha(theme.palette.text.disabled, 0.1),
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      mx: 'auto',
+                      mb: 2,
+                    }}
+                  >
+                    <PersonIcon sx={{ fontSize: 32, color: 'text.disabled' }} />
+                  </Box>
+                  <Typography variant="body1" sx={{ fontWeight: 600, mb: 0.5 }}>
+                    No users found
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Try a different search term
+                  </Typography>
+                </Box>
+              ) : (
+                /* User Results List */
+                <Box>
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    Found <strong>{userSearchResults.length}</strong> user{userSearchResults.length !== 1 ? 's' : ''}
+                  </Typography>
+
+                  <Stack spacing={1.5}>
+                    {userSearchResults.map((user, index) => (
+                      <MotionBox
+                        key={user.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: index * 0.05, duration: 0.3 }}
+                        onClick={() => navigate(`/profile/${user.username}`)}
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: { xs: 1.5, sm: 2 },
+                          p: { xs: 1.5, sm: 2 },
+                          borderRadius: 2,
+                          bgcolor: (theme) => alpha(theme.palette.background.paper, 0.6),
+                          backdropFilter: 'blur(10px)',
+                          border: (theme) => `1px solid ${alpha(theme.palette.divider, 0.1)}`,
+                          cursor: 'pointer',
+                          transition: 'all 0.2s ease',
+                          '&:hover': {
+                            bgcolor: 'background.paper',
+                            transform: 'translateX(4px)',
+                            boxShadow: (theme) => `0 4px 12px ${alpha(theme.palette.common.black, 0.1)}`,
+                          },
+                          '&:active': {
+                            transform: 'scale(0.98)',
+                          },
+                        }}
+                      >
+                        <Avatar
+                          src={user.profile_picture}
+                          alt={user.username}
+                          sx={{
+                            width: { xs: 48, sm: 56 },
+                            height: { xs: 48, sm: 56 },
+                            border: (theme) => `2px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+                            background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.light} 0%, ${theme.palette.secondary.light} 100%)`,
+                          }}
+                        >
+                          {!user.profile_picture && user.username?.charAt(0).toUpperCase()}
+                        </Avatar>
+
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Typography
+                              variant="body1"
+                              sx={{
+                                fontWeight: 600,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              @{user.username}
+                            </Typography>
+                            {user.is_verified && (
+                              <VerifiedIcon sx={{ fontSize: 16, color: 'primary.main' }} />
+                            )}
+                          </Box>
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {user.full_name || 'D.E.M.N User'}
+                          </Typography>
+                          <Stack direction="row" spacing={1.5} sx={{ mt: 0.5 }}>
+                            <Typography variant="caption" color="text.disabled">
+                              {user.posts_count || 0} posts
+                            </Typography>
+                            <Typography variant="caption" color="text.disabled">
+                              {user.followers_count || 0} followers
+                            </Typography>
+                          </Stack>
+                        </Box>
+
+                        <Button
+                          component={RouterLink}
+                          to={`/profile/${user.username}`}
+                          variant={user.is_following ? "outlined" : "contained"}
+                          size="small"
+                          onClick={(e) => e.stopPropagation()}
+                          sx={{
+                            minWidth: { xs: 70, sm: 80 },
+                            fontSize: { xs: '0.7rem', sm: '0.75rem' },
+                            fontWeight: 600,
+                            borderRadius: 2,
+                            textTransform: 'none',
+                            px: { xs: 1.5, sm: 2 },
+                            py: { xs: 0.5, sm: 0.75 },
+                            ...(!user.is_following && {
+                              background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+                              boxShadow: (theme) => `0 2px 8px ${alpha(theme.palette.primary.main, 0.3)}`,
+                            }),
+                          }}
+                        >
+                          {user.is_following ? 'Following' : 'View'}
+                        </Button>
+                      </MotionBox>
+                    ))}
+                  </Stack>
+                </Box>
+              )}
+            </MotionBox>
+          )}
+        </AnimatePresence>
+      </Box>
+    </Box>
+  );
+};
+
+export default Explore;

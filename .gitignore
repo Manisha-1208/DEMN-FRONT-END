@@ -1,0 +1,48 @@
+# ===========================
+# Frontend / Node.js
+# ===========================
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# ===========================
+# Build & Cache
+# ===========================
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+.output/
+.vite/
+
+# ===========================
+# Logs
+# ===========================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===========================
+# OS Generated
+# ===========================
+.DS_Store
+Thumbs.db
+
+# ===========================
+# Editors
+# ===========================
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===========================
+# Environment & Testing
+# ===========================
+.env
+.env.test
+coverage/
