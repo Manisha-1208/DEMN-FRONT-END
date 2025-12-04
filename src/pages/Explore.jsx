@@ -334,7 +334,8 @@ const Explore = () => {
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '9999px',
                   bgcolor: (theme) => alpha(theme.palette.background.paper, 0.8),
-                  backdropFilter: 'blur(10px)',
+                  // Blur only on tablet+ for mobile performance
+                  backdropFilter: { xs: 'none', sm: 'blur(10px)' },
                   transition: 'all 0.2s ease-out',
                   '&:hover': {
                     bgcolor: 'background.paper',
@@ -620,7 +621,7 @@ const Explore = () => {
                           p: { xs: 1.5, sm: 2 },
                           borderRadius: 2,
                           bgcolor: (theme) => alpha(theme.palette.background.paper, 0.6),
-                          backdropFilter: 'blur(10px)',
+                          backdropFilter: { xs: 'none', sm: 'blur(10px)' },
                           border: (theme) => `1px solid ${alpha(theme.palette.divider, 0.1)}`,
                           cursor: 'pointer',
                           transition: 'all 0.2s ease',

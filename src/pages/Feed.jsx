@@ -694,8 +694,9 @@ const Feed = () => {
               variants={profileVariants}
               sx={{
                 bgcolor: (theme) => alpha(theme.palette.background.paper, 0.8),
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
+                // Glassmorphism blur - only on desktop for performance
+                backdropFilter: { xs: 'none', md: 'blur(20px)' },
+                WebkitBackdropFilter: { xs: 'none', md: 'blur(20px)' },
                 border: (theme) => `1px solid ${alpha(theme.palette.divider, 0.2)}`,
                 borderRadius: 3,
                 boxShadow: (theme) => `0 8px 32px ${alpha(theme.palette.common.black, 0.08)}`,
@@ -973,8 +974,9 @@ const Feed = () => {
         sx={{
           position: 'fixed',
           bottom: {
-            xs: `calc(72px + env(safe-area-inset-bottom))`,
-            sm: `calc(80px + env(safe-area-inset-bottom))`,
+            // Floating pill nav: 2px offset + ~56px height + 8px gap
+            xs: `calc(68px + env(safe-area-inset-bottom))`,
+            sm: `calc(76px + env(safe-area-inset-bottom))`,
             lg: 32,
           },
           right: {

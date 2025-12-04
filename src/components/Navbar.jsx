@@ -183,21 +183,25 @@ const StyledMobileNav = styled(Box, {
 })(({ theme, isVisible }) => ({
   display: 'flex',
   position: 'fixed',
-  bottom: 0,
-  left: 0,
-  right: 0,
-  overflow: 'visible',
-  // Solid background for mobile performance (no backdrop-filter)
+  // Floating pill style: lifted from bottom with side margins
+  bottom: `calc(${theme.spacing(0.25)} + env(safe-area-inset-bottom))`,
+  left: theme.spacing(2),
+  right: theme.spacing(2),
+  // Rounded corners for pill shape
+  borderRadius: theme.spacing(3),
+
+  // Elevated card-like appearance
   background: theme.palette.background.paper,
-  borderTop: `1px solid ${theme.palette.divider}`,
-  boxShadow: `0 -2px 8px ${alpha(theme.palette.common.black, 0.08)}`,
-  zIndex: 1100,
-  justifyContent: 'space-between',
+  border: `1px solid ${theme.palette.divider}`,
+  boxShadow: theme.palette.mode === 'dark'
+    ? '0 4px 20px rgba(0, 0, 0, 0.4)'
+    : '0 4px 20px rgba(0, 0, 0, 0.1)',
+  // Higher z-index to stay above FAB
+  zIndex: 1200,
+  justifyContent: 'space-around', // Instagram-style: even spacing
   alignItems: 'center',
-  gap: theme.spacing(0.5),
-  padding: `${theme.spacing(0.75)} calc(${theme.spacing(1.5)} + env(safe-area-inset-right)) ${theme.spacing(0.75)}`,
-  paddingLeft: `calc(${theme.spacing(1.5)} + env(safe-area-inset-left))`,
-  height: 64,
+  // Compact padding for floating style
+  padding: theme.spacing(1.25, 1.5),
   // GPU acceleration
   willChange: 'transform',
   transform: isVisible ? 'translateZ(0)' : 'translateY(120%)',
@@ -206,7 +210,7 @@ const StyledMobileNav = styled(Box, {
     display: 'none !important',
   },
   '&::after': {
-    content: '""',
+    content: 'none', // Disabled for floating pill design
     position: 'absolute',
     left: 0,
     right: 0,
@@ -251,7 +255,7 @@ const MobileNavLabel = styled(Typography)(() => ({
 }));
 
 const MOBILE_TOP_NAV_HEIGHT = 64;
-const MOBILE_BOTTOM_NAV_HEIGHT = 72;
+const MOBILE_BOTTOM_NAV_HEIGHT = 72; // Floating pill nav: ~48px inner height + 12px bottom offset + safe area
 
 const Navbar = () => {
   const { isAuthenticated, user, logout, updateUser } = useAuth();
