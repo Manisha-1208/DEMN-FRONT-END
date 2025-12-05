@@ -1,4 +1,4 @@
-import { Card, Typography, Box, Stack, IconButton, Tooltip, alpha, useTheme } from '@mui/material';
+import { Card, Typography, Box, Stack, IconButton, Tooltip, alpha, useTheme, useMediaQuery } from '@mui/material';
 import { Assignment as ReportIcon, Image as ImageIcon, VideoLibrary as VideoIcon, Description as DescriptionIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import useThemeTokens from '../../../hooks/useThemeTokens';
@@ -10,6 +10,9 @@ const FactCheckReportsList = ({ reports, loading }) => {
     const themeTokens = useThemeTokens();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const shouldAnimate = !isMobile && !prefersReducedMotion;
 
     const verificationColorMap = useMemo(
         () => ({
@@ -33,25 +36,30 @@ const FactCheckReportsList = ({ reports, loading }) => {
         return labels[status] || 'Unverified';
     };
 
-    // Animation variants
-    const listItemVariants = {
+    // Animation variants - simplified and conditional
+    const listItemVariants = shouldAnimate ? {
         hidden: { opacity: 0, x: -20 },
         visible: (i) => ({
             opacity: 1,
             x: 0,
-            transition: { delay: i * 0.08, duration: 0.3 },
+            transition: { delay: i * 0.03, duration: 0.2 },
         }),
+    } : {
+        hidden: { opacity: 1, x: 0 },
+        visible: { opacity: 1, x: 0 },
     };
 
     return (
         <Card
-            component={motion.div}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            component={shouldAnimate ? motion.div : 'div'}
+            {...(shouldAnimate && {
+                initial: { opacity: 0, y: 30 },
+                animate: { opacity: 1, y: 0 },
+                transition: { duration: 0.3 },
+            })}
             sx={{
                 bgcolor: isDark ? alpha(theme.palette.background.paper, 0.8) : 'background.paper',
-                backdropFilter: 'blur(10px)',
+                backdropFilter: { xs: 'none', md: 'blur(10px)' },
                 border: '1px solid',
                 borderColor: isDark ? alpha(theme.palette.divider, 0.2) : 'divider',
                 padding: { xs: 2, sm: 3 },
@@ -79,9 +87,11 @@ const FactCheckReportsList = ({ reports, loading }) => {
         >
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ marginBottom: 1.5, flexShrink: 0 }}>
                 <Box
-                    component={motion.div}
-                    whileHover={{ rotate: 360, scale: 1.1 }}
-                    transition={{ duration: 0.5 }}
+                    component={shouldAnimate ? motion.div : 'div'}
+                    {...(shouldAnimate && {
+                        whileHover: { rotate: 360, scale: 1.05 },
+                        transition: { duration: 0.3 },
+                    })}
                     sx={{
                         background: `linear-gradient(135deg, ${alpha(themeTokens.info, 0.2)} 0%, ${alpha(themeTokens.primary, 0.2)} 100%)`,
                         borderRadius: 2.5,
@@ -139,18 +149,17 @@ const FactCheckReportsList = ({ reports, loading }) => {
                         {reports.map((report, index) => (
                             <Box
                                 key={`${report.type}-${report.id}-${index}`}
-                                component={motion.div}
-                                custom={index}
-                                variants={listItemVariants}
-                                initial="hidden"
-                                animate="visible"
-                                whileHover={{
-                                    x: 4,
-                                    scale: 1.01,
-                                    boxShadow: isDark
-                                        ? '0 8px 25px rgba(0, 0, 0, 0.4)'
-                                        : '0 8px 25px rgba(0, 0, 0, 0.12)',
-                                }}
+                                component={shouldAnimate ? motion.div : 'div'}
+                                {...(shouldAnimate && {
+                                    custom: index,
+                                    variants: listItemVariants,
+                                    initial: "hidden",
+                                    animate: "visible",
+                                    whileHover: {
+                                        x: 2,
+                                        scale: 1.005,
+                                    },
+                                })}
                                 sx={{
                                     display: 'flex',
                                     alignItems: 'center',
@@ -160,10 +169,15 @@ const FactCheckReportsList = ({ reports, loading }) => {
                                     borderRadius: 3,
                                     border: '1px solid',
                                     borderColor: isDark ? alpha(theme.palette.divider, 0.2) : 'divider',
-                                    transition: 'all 0.2s ease',
+                                    transition: shouldAnimate ? 'transform 0.2s ease, box-shadow 0.2s ease' : 'none',
                                     width: '100%',
                                     boxSizing: 'border-box',
                                     cursor: 'pointer',
+                                    '&:hover': shouldAnimate ? {
+                                        boxShadow: isDark
+                                            ? '0 8px 25px rgba(0, 0, 0, 0.4)'
+                                            : '0 8px 25px rgba(0, 0, 0, 0.12)',
+                                    } : {},
                                 }}
                                 onClick={() => report.processing_status === 'complete' && navigate(`/fact-check/${report.type}/${report.id}`)}
                             >
@@ -226,7 +240,7 @@ const FactCheckReportsList = ({ reports, loading }) => {
                                                     borderRadius: 2,
                                                     background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
                                                     color: 'white',
-                                                    animation: 'pulse 2s infinite',
+                                                    animation: shouldAnimate ? 'pulse 2s infinite' : 'none',
                                                     '@keyframes pulse': {
                                                         '0%, 100%': { opacity: 1 },
                                                         '50%': { opacity: 0.7 },
@@ -323,9 +337,12 @@ const FactCheckReportsList = ({ reports, loading }) => {
                 </Box>
             ) : (
                 <Box
-                    component={motion.div}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    component={shouldAnimate ? motion.div : 'div'}
+                    {...(shouldAnimate && {
+                        initial: { opacity: 0, scale: 0.9 },
+                        animate: { opacity: 1, scale: 1 },
+                        transition: { duration: 0.3 },
+                    })}
                     sx={{
                         flex: 1,
                         display: 'flex',
@@ -338,9 +355,11 @@ const FactCheckReportsList = ({ reports, loading }) => {
                     }}
                 >
                     <Box
-                        component={motion.div}
-                        animate={{ y: [0, -8, 0] }}
-                        transition={{ duration: 2, repeat: Infinity }}
+                        component={shouldAnimate ? motion.div : 'div'}
+                        {...(shouldAnimate && {
+                            animate: { y: [0, -4, 0] },
+                            transition: { duration: 3, repeat: Infinity },
+                        })}
                         sx={{ fontSize: { xs: '48px', sm: '56px' }, marginBottom: 2 }}
                     >
                         📋

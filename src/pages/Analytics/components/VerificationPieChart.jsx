@@ -10,6 +10,9 @@ const VerificationPieChart = ({ userStats }) => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const shouldAnimate = !isMobile && !prefersReducedMotion;
 
     const statusPalette = useMemo(
         () => ({
@@ -76,7 +79,7 @@ const VerificationPieChart = ({ userStats }) => {
         <Card
             sx={{
                 bgcolor: isDark ? alpha(theme.palette.background.paper, 0.8) : 'background.paper',
-                backdropFilter: 'blur(10px)',
+                backdropFilter: { xs: 'none', md: 'blur(10px)' },
                 border: '1px solid',
                 borderColor: isDark ? alpha(theme.palette.divider, 0.2) : 'divider',
                 padding: { xs: 2, sm: 3 },
@@ -110,8 +113,8 @@ const VerificationPieChart = ({ userStats }) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                         border: `1px solid ${alpha(themeTokens.success, 0.3)}`,
-                        transition: 'transform 0.3s ease',
-                        '&:hover': { transform: 'scale(1.1)' },
+                        transition: shouldAnimate ? 'transform 0.2s ease' : 'none',
+                        '&:hover': shouldAnimate ? { transform: 'scale(1.05)' } : {},
                     }}
                 >
                     <ShieldIcon sx={{ fontSize: 24, color: 'success.main' }} />
@@ -182,11 +185,12 @@ const VerificationPieChart = ({ userStats }) => {
                             border: '1px solid',
                             borderColor: alpha(item.color, 0.3),
                             cursor: 'pointer',
-                            transition: 'all 0.2s ease',
-                            '&:hover': {
-                                transform: 'translateX(8px) scale(1.02)',
+                            transition: shouldAnimate ? 'transform 0.2s ease, box-shadow 0.2s ease' : 'none',
+                            willChange: shouldAnimate ? 'transform' : 'auto',
+                            '&:hover': shouldAnimate ? {
+                                transform: 'translateX(4px)',
                                 boxShadow: `0 4px 20px ${alpha(item.color, 0.3)}`,
-                            },
+                            } : {},
                         }}
                     >
                         <Stack direction="row" alignItems="center" spacing={1.5}>

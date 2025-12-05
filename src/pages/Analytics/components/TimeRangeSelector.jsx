@@ -1,10 +1,13 @@
-import { Box, Button, alpha, useTheme } from '@mui/material';
+import { Box, Button, alpha, useTheme, useMediaQuery } from '@mui/material';
 import { CalendarToday as CalendarIcon } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 
 const TimeRangeSelector = ({ timeRange, setTimeRange }) => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const shouldAnimate = !isMobile && !prefersReducedMotion;
 
     const ranges = [
         { value: 7, label: '7 Days', shortLabel: '7D' },
@@ -14,10 +17,12 @@ const TimeRangeSelector = ({ timeRange, setTimeRange }) => {
 
     return (
         <Box
-            component={motion.div}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
+            component={shouldAnimate ? motion.div : 'div'}
+            {...(shouldAnimate && {
+                initial: { opacity: 0, y: 20 },
+                animate: { opacity: 1, y: 0 },
+                transition: { duration: 0.3 },
+            })}
             sx={{
                 display: 'flex',
                 justifyContent: 'center',
@@ -31,7 +36,7 @@ const TimeRangeSelector = ({ timeRange, setTimeRange }) => {
                     padding: 1,
                     borderRadius: 3,
                     bgcolor: isDark ? alpha(theme.palette.background.paper, 0.6) : alpha(theme.palette.grey[100], 0.8),
-                    backdropFilter: 'blur(10px)',
+                    backdropFilter: { xs: 'none', md: 'blur(10px)' },
                     border: '1px solid',
                     borderColor: isDark ? alpha(theme.palette.divider, 0.2) : alpha(theme.palette.divider, 0.3),
                     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
@@ -42,9 +47,11 @@ const TimeRangeSelector = ({ timeRange, setTimeRange }) => {
                     return (
                         <Button
                             key={range.value}
-                            component={motion.button}
-                            whileHover={{ scale: isSelected ? 1 : 1.02 }}
-                            whileTap={{ scale: 0.98 }}
+                            component={shouldAnimate ? motion.button : 'button'}
+                            {...(shouldAnimate && {
+                                whileHover: { scale: isSelected ? 1 : 1.02 },
+                                whileTap: { scale: 0.98 },
+                            })}
                             onClick={() => setTimeRange(range.value)}
                             startIcon={isSelected ? <CalendarIcon sx={{ fontSize: 18 }} /> : null}
                             sx={{
@@ -56,7 +63,7 @@ const TimeRangeSelector = ({ timeRange, setTimeRange }) => {
                                 textTransform: 'none',
                                 position: 'relative',
                                 overflow: 'hidden',
-                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                transition: shouldAnimate ? 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
                                 border: 'none',
                                 ...(isSelected ? {
                                     bgcolor: 'primary.main',

@@ -1,4 +1,4 @@
-import { Box, Typography, Card, Chip, Stack, alpha } from '@mui/material';
+import { Box, Typography, Card, Chip, Stack, alpha, useMediaQuery, useTheme } from '@mui/material';
 import {
     Assessment as AnalyticsIcon,
     TrendingUp as TrendingIcon,
@@ -9,6 +9,9 @@ import { getTimeRangeLabel } from '../utils/helpers';
 import { motion } from 'framer-motion';
 
 const AnalyticsHeader = ({ timeRange }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
     const currentDate = new Date().toLocaleDateString('en-IN', {
         day: 'numeric',
@@ -16,27 +19,16 @@ const AnalyticsHeader = ({ timeRange }) => {
         year: 'numeric',
     });
 
-    // Floating orb animation variants
-    const orbVariants = {
-        animate: (i) => ({
-            y: [0, -15, 0],
-            x: [0, i % 2 === 0 ? 10 : -10, 0],
-            scale: [1, 1.1, 1],
-            transition: {
-                duration: 4 + i,
-                repeat: Infinity,
-                ease: 'easeInOut',
-            },
-        }),
-    };
+    // Disable complex animations on mobile or if user prefers reduced motion
+    const shouldAnimate = !isMobile && !prefersReducedMotion;
 
     return (
         <Card
             sx={{
                 background: (theme) =>
                     `linear-gradient(-45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main}, ${theme.palette.primary.dark}, ${theme.palette.secondary.dark})`,
-                backgroundSize: '400% 400%',
-                animation: 'gradientShift 15s ease infinite',
+                backgroundSize: shouldAnimate ? '400% 400%' : '100% 100%',
+                animation: shouldAnimate ? 'gradientShift 15s ease infinite' : 'none',
                 '@keyframes gradientShift': {
                     '0%': { backgroundPosition: '0% 50%' },
                     '50%': { backgroundPosition: '100% 50%' },
@@ -51,16 +43,24 @@ const AnalyticsHeader = ({ timeRange }) => {
                 position: 'relative',
                 overflow: 'hidden',
                 marginBottom: 3,
+                willChange: shouldAnimate ? 'background-position' : 'auto',
             }}
         >
-            {/* Animated floating orbs */}
-            {[0, 1, 2].map((i) => (
+            {/* Animated floating orbs - only on desktop and if motion is allowed */}
+            {shouldAnimate && [0, 1, 2].map((i) => (
                 <Box
                     key={i}
                     component={motion.div}
-                    custom={i}
-                    variants={orbVariants}
-                    animate="animate"
+                    animate={{
+                        y: [0, -15, 0],
+                        x: [0, i % 2 === 0 ? 10 : -10, 0],
+                        scale: [1, 1.1, 1],
+                    }}
+                    transition={{
+                        duration: 4 + i,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                    }}
                     sx={{
                         position: 'absolute',
                         width: { xs: 80, md: 120 + i * 40 },
@@ -71,6 +71,7 @@ const AnalyticsHeader = ({ timeRange }) => {
                         top: i === 0 ? '-10%' : i === 1 ? '60%' : '20%',
                         right: i === 0 ? '5%' : i === 1 ? '-5%' : '70%',
                         pointerEvents: 'none',
+                        willChange: 'transform',
                     }}
                 />
             ))}
@@ -87,13 +88,15 @@ const AnalyticsHeader = ({ timeRange }) => {
                 }}
             >
                 <Box
-                    component={motion.div}
-                    initial={{ scale: 0, rotate: -180 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                    component={shouldAnimate ? motion.div : 'div'}
+                    {...(shouldAnimate && {
+                        initial: { scale: 0, rotate: -180 },
+                        animate: { scale: 1, rotate: 0 },
+                        transition: { type: 'spring', stiffness: 200, damping: 15 },
+                    })}
                     sx={{
                         bgcolor: 'rgba(255, 255, 255, 0.25)',
-                        backdropFilter: 'blur(10px)',
+                        backdropFilter: { xs: 'none', md: 'blur(10px)' },
                         borderRadius: 3,
                         padding: 2,
                         display: 'flex',
@@ -102,16 +105,19 @@ const AnalyticsHeader = ({ timeRange }) => {
                         flexShrink: 0,
                         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
                         border: '1px solid rgba(255, 255, 255, 0.3)',
+                        willChange: shouldAnimate ? 'transform' : 'auto',
                     }}
                 >
                     <AnalyticsIcon sx={{ fontSize: { xs: 32, sm: 40 } }} />
                 </Box>
                 <Box>
                     <Typography
-                        component={motion.h3}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
+                        component={shouldAnimate ? motion.h3 : 'h3'}
+                        {...(shouldAnimate && {
+                            initial: { opacity: 0, y: 20 },
+                            animate: { opacity: 1, y: 0 },
+                            transition: { delay: 0.1, duration: 0.3 },
+                        })}
                         variant="h3"
                         sx={{
                             fontWeight: 800,
@@ -124,10 +130,12 @@ const AnalyticsHeader = ({ timeRange }) => {
                         Analytics Dashboard
                     </Typography>
                     <Typography
-                        component={motion.p}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
+                        component={shouldAnimate ? motion.p : 'p'}
+                        {...(shouldAnimate && {
+                            initial: { opacity: 0, y: 10 },
+                            animate: { opacity: 1, y: 0 },
+                            transition: { delay: 0.15, duration: 0.3 },
+                        })}
                         variant="body1"
                         sx={{
                             opacity: 0.95,
@@ -141,10 +149,12 @@ const AnalyticsHeader = ({ timeRange }) => {
             </Stack>
 
             <Box
-                component={motion.div}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
+                component={shouldAnimate ? motion.div : 'div'}
+                {...(shouldAnimate && {
+                    initial: { opacity: 0, y: 20 },
+                    animate: { opacity: 1, y: 0 },
+                    transition: { delay: 0.2, duration: 0.3 },
+                })}
                 sx={{
                     display: 'flex',
                     flexWrap: 'wrap',
@@ -158,63 +168,70 @@ const AnalyticsHeader = ({ timeRange }) => {
                 }}
             >
                 <Chip
-                    component={motion.div}
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
+                    component={shouldAnimate ? motion.div : 'div'}
+                    {...(shouldAnimate && {
+                        whileHover: { scale: 1.02 },
+                        whileTap: { scale: 0.98 },
+                    })}
                     icon={<TrendingIcon />}
                     label={`Period: ${getTimeRangeLabel(timeRange)}`}
                     sx={{
                         bgcolor: 'rgba(255, 255, 255, 0.2)',
-                        backdropFilter: 'blur(10px)',
+                        backdropFilter: { xs: 'none', md: 'blur(10px)' },
                         color: 'white',
                         fontWeight: 600,
                         fontSize: { xs: '0.75rem', sm: '0.875rem' },
                         padding: '4px 8px',
                         '& .MuiChip-icon': { color: 'white' },
                         border: '1px solid rgba(255, 255, 255, 0.2)',
-                        transition: 'all 0.2s ease',
+                        transition: 'transform 0.2s ease',
                     }}
                 />
                 <Chip
-                    component={motion.div}
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
+                    component={shouldAnimate ? motion.div : 'div'}
+                    {...(shouldAnimate && {
+                        whileHover: { scale: 1.02 },
+                        whileTap: { scale: 0.98 },
+                    })}
                     icon={<CalendarIcon sx={{ fontSize: 16 }} />}
                     label={`Generated: ${currentDate}`}
                     sx={{
                         bgcolor: 'rgba(255, 255, 255, 0.2)',
-                        backdropFilter: 'blur(10px)',
+                        backdropFilter: { xs: 'none', md: 'blur(10px)' },
                         color: 'white',
                         fontWeight: 600,
                         fontSize: { xs: '0.75rem', sm: '0.875rem' },
                         padding: '4px 8px',
                         '& .MuiChip-icon': { color: 'white' },
                         border: '1px solid rgba(255, 255, 255, 0.2)',
-                        transition: 'all 0.2s ease',
+                        transition: 'transform 0.2s ease',
                     }}
                 />
                 <Chip
-                    component={motion.div}
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    animate={{
-                        boxShadow: [
-                            '0 0 0 0 rgba(255, 255, 255, 0.4)',
-                            '0 0 0 8px rgba(255, 255, 255, 0)',
-                        ]
-                    }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
+                    component={shouldAnimate ? motion.div : 'div'}
+                    {...(shouldAnimate && {
+                        whileHover: { scale: 1.02 },
+                        whileTap: { scale: 0.98 },
+                        animate: {
+                            boxShadow: [
+                                '0 0 0 0 rgba(255, 255, 255, 0.4)',
+                                '0 0 0 8px rgba(255, 255, 255, 0)',
+                            ]
+                        },
+                        transition: { duration: 1.5, repeat: Infinity },
+                    })}
                     icon={<LiveIcon sx={{ fontSize: 10, color: '#4ade80 !important' }} />}
                     label="Live Data"
                     sx={{
                         bgcolor: 'rgba(74, 222, 128, 0.25)',
-                        backdropFilter: 'blur(10px)',
+                        backdropFilter: { xs: 'none', md: 'blur(10px)' },
                         color: 'white',
                         fontWeight: 700,
                         fontSize: { xs: '0.75rem', sm: '0.875rem' },
                         padding: '4px 8px',
                         '& .MuiChip-icon': {
                             color: '#4ade80',
-                            animation: 'pulse 1s infinite',
+                            animation: shouldAnimate ? 'pulse 1s infinite' : 'none',
                         },
                         border: '1px solid rgba(74, 222, 128, 0.4)',
                         '@keyframes pulse': {

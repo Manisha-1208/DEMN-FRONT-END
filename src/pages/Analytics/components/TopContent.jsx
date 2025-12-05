@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Card, Typography, Box, Stack, IconButton, Tooltip, alpha, useTheme, CircularProgress } from '@mui/material';
+import { Card, Typography, Box, Stack, IconButton, Tooltip, alpha, useTheme, CircularProgress, useMediaQuery } from '@mui/material';
 import { EmojiEvents as TrophyIcon, Comment, TrendingUp, Image as ImageIcon, VideoLibrary as VideoIcon, ThumbUp } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import useThemeTokens from '../../../hooks/useThemeTokens';
@@ -12,6 +12,9 @@ const TopContent = ({ topContent }) => {
     const [loadingContent, setLoadingContent] = useState(false);
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const shouldAnimate = !isMobile && !prefersReducedMotion;
     const themeTokens = useThemeTokens();
     const { showSnackbar } = useNotifications();
 
@@ -24,14 +27,17 @@ const TopContent = ({ topContent }) => {
         'linear-gradient(135deg, #ec4899 0%, #db2777 100%)', // Pink
     ];
 
-    // Animation variants
-    const listItemVariants = {
+    // Animation variants - simplified and conditional
+    const listItemVariants = shouldAnimate ? {
         hidden: { opacity: 0, x: 20 },
         visible: (i) => ({
             opacity: 1,
             x: 0,
-            transition: { delay: i * 0.1, duration: 0.3 },
+            transition: { delay: i * 0.05, duration: 0.2 },
         }),
+    } : {
+        hidden: { opacity: 1, x: 0 },
+        visible: { opacity: 1, x: 0 },
     };
 
     // Fetch full content data when opening modal
@@ -76,7 +82,7 @@ const TopContent = ({ topContent }) => {
             transition={{ duration: 0.5, delay: 0.1 }}
             sx={{
                 bgcolor: isDark ? alpha(theme.palette.background.paper, 0.8) : 'background.paper',
-                backdropFilter: 'blur(10px)',
+                backdropFilter: { xs: 'none', md: 'blur(10px)' },
                 border: '1px solid',
                 borderColor: isDark ? alpha(theme.palette.divider, 0.2) : 'divider',
                 padding: { xs: 2, sm: 3 },
@@ -104,9 +110,11 @@ const TopContent = ({ topContent }) => {
         >
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ marginBottom: 1.5, flexShrink: 0 }}>
                 <Box
-                    component={motion.div}
-                    animate={{ rotate: [0, -10, 10, 0] }}
-                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                    component={shouldAnimate ? motion.div : 'div'}
+                    {...(shouldAnimate && {
+                        animate: { rotate: [0, -5, 5, 0] },
+                        transition: { duration: 3, repeat: Infinity, repeatDelay: 5 },
+                    })}
                     sx={{
                         background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(245, 158, 11, 0.2) 100%)',
                         borderRadius: 2.5,
@@ -164,18 +172,17 @@ const TopContent = ({ topContent }) => {
                         {topContent.map((content, index) => (
                             <Box
                                 key={`top-${content.type}-${content.id}-${index}`}
-                                component={motion.div}
-                                custom={index}
-                                variants={listItemVariants}
-                                initial="hidden"
-                                animate="visible"
-                                whileHover={{
-                                    x: -4,
-                                    scale: 1.01,
-                                    boxShadow: isDark
-                                        ? '0 8px 25px rgba(0, 0, 0, 0.4)'
-                                        : '0 8px 25px rgba(0, 0, 0, 0.12)',
-                                }}
+                                component={shouldAnimate ? motion.div : 'div'}
+                                {...(shouldAnimate && {
+                                    custom: index,
+                                    variants: listItemVariants,
+                                    initial: "hidden",
+                                    animate: "visible",
+                                    whileHover: {
+                                        x: -2,
+                                        scale: 1.005,
+                                    },
+                                })}
                                 sx={{
                                     display: 'flex',
                                     alignItems: 'center',
@@ -185,17 +192,24 @@ const TopContent = ({ topContent }) => {
                                     borderRadius: 3,
                                     border: '1px solid',
                                     borderColor: isDark ? alpha(theme.palette.divider, 0.2) : 'divider',
-                                    transition: 'all 0.2s ease',
+                                    transition: shouldAnimate ? 'transform 0.2s ease, box-shadow 0.2s ease' : 'none',
                                     width: '100%',
                                     boxSizing: 'border-box',
                                     cursor: 'pointer',
+                                    '&:hover': shouldAnimate ? {
+                                        boxShadow: isDark
+                                            ? '0 8px 25px rgba(0, 0, 0, 0.4)'
+                                            : '0 8px 25px rgba(0, 0, 0, 0.12)',
+                                    } : {},
                                 }}
                                 onClick={() => handleContentClick(content)}
                             >
                                 {/* Rank Badge */}
                                 <Box
-                                    component={motion.div}
-                                    whileHover={{ scale: 1.1, rotate: [0, -5, 5, 0] }}
+                                    component={shouldAnimate ? motion.div : 'div'}
+                                    {...(shouldAnimate && {
+                                        whileHover: { scale: 1.05 },
+                                    })}
                                     sx={{
                                         minWidth: { xs: '36px', sm: '42px' },
                                         height: { xs: '36px', sm: '42px' },
@@ -296,9 +310,11 @@ const TopContent = ({ topContent }) => {
                                 <Tooltip title={content.type === 'post' ? 'View Post' : 'View Reel'} arrow>
                                     <span>
                                         <IconButton
-                                            component={motion.button}
-                                            whileHover={{ scale: 1.1 }}
-                                            whileTap={{ scale: 0.95 }}
+                                            component={shouldAnimate ? motion.button : 'button'}
+                                            {...(shouldAnimate && {
+                                                whileHover: { scale: 1.05 },
+                                                whileTap: { scale: 0.98 },
+                                            })}
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 handleContentClick(content);
@@ -344,9 +360,12 @@ const TopContent = ({ topContent }) => {
                 </Box>
             ) : (
                 <Box
-                    component={motion.div}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    component={shouldAnimate ? motion.div : 'div'}
+                    {...(shouldAnimate && {
+                        initial: { opacity: 0, scale: 0.9 },
+                        animate: { opacity: 1, scale: 1 },
+                        transition: { duration: 0.3 },
+                    })}
                     sx={{
                         flex: 1,
                         display: 'flex',
@@ -359,9 +378,11 @@ const TopContent = ({ topContent }) => {
                     }}
                 >
                     <Box
-                        component={motion.div}
-                        animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] }}
-                        transition={{ duration: 2, repeat: Infinity, repeatDelay: 2 }}
+                        component={shouldAnimate ? motion.div : 'div'}
+                        {...(shouldAnimate && {
+                            animate: { rotate: [0, 5, -5, 0] },
+                            transition: { duration: 3, repeat: Infinity, repeatDelay: 3 },
+                        })}
                         sx={{ fontSize: { xs: '48px', sm: '56px' }, marginBottom: 2 }}
                     >
                         🏆

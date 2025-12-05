@@ -8,6 +8,9 @@ const EngagementChart = ({ userStats }) => {
     const themeTokens = useThemeTokens();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const shouldAnimate = !isMobile && !prefersReducedMotion;
 
     // Use media queries for responsive dimensions (memoized)
     const isSmall = useMediaQuery(theme.breakpoints.down('sm'));
@@ -68,7 +71,7 @@ const EngagementChart = ({ userStats }) => {
         <Card
             sx={{
                 bgcolor: isDark ? alpha(theme.palette.background.paper, 0.8) : 'background.paper',
-                backdropFilter: 'blur(10px)',
+                backdropFilter: { xs: 'none', md: 'blur(10px)' },
                 border: '1px solid',
                 borderColor: isDark ? alpha(theme.palette.divider, 0.2) : 'divider',
                 padding: { xs: 2, sm: 2.5, md: 3 },
@@ -100,8 +103,8 @@ const EngagementChart = ({ userStats }) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                         border: `1px solid ${alpha(themeTokens.primary, 0.3)}`,
-                        transition: 'transform 0.3s ease',
-                        '&:hover': { transform: 'scale(1.1)' },
+                        transition: shouldAnimate ? 'transform 0.2s ease' : 'none',
+                        '&:hover': shouldAnimate ? { transform: 'scale(1.05)' } : {},
                     }}
                 >
                     <ChartIcon sx={{ fontSize: 24, color: 'primary.main' }} />
@@ -175,8 +178,8 @@ const EngagementChart = ({ userStats }) => {
                         background: `linear-gradient(135deg, ${alpha(themeTokens.primary, 0.1)} 0%, ${alpha(themeTokens.primary, 0.05)} 100%)`,
                         borderRadius: 3,
                         border: `1px solid ${alpha(themeTokens.primary, 0.2)}`,
-                        transition: 'all 0.2s ease',
-                        '&:hover': { transform: 'translateY(-2px)' },
+                        transition: shouldAnimate ? 'transform 0.2s ease' : 'none',
+                        '&:hover': shouldAnimate ? { transform: 'translateY(-2px)' } : {},
                     }}
                 >
                     <Stack direction="row" alignItems="center" spacing={0.5} sx={{ marginBottom: 0.5 }}>
@@ -203,8 +206,8 @@ const EngagementChart = ({ userStats }) => {
                         background: `linear-gradient(135deg, ${alpha(themeTokens.secondary, 0.1)} 0%, ${alpha(themeTokens.secondary, 0.05)} 100%)`,
                         borderRadius: 3,
                         border: `1px solid ${alpha(themeTokens.secondary, 0.2)}`,
-                        transition: 'all 0.2s ease',
-                        '&:hover': { transform: 'translateY(-2px)' },
+                        transition: shouldAnimate ? 'transform 0.2s ease' : 'none',
+                        '&:hover': shouldAnimate ? { transform: 'translateY(-2px)' } : {},
                     }}
                 >
                     <Stack direction="row" alignItems="center" spacing={0.5} sx={{ marginBottom: 0.5 }}>

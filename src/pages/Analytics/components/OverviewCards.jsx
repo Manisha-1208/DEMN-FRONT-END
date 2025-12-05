@@ -1,5 +1,5 @@
 import { memo, useMemo } from 'react';
-import { Grid, Card, CardContent, Typography, Box } from '@mui/material';
+import { Grid, Card, CardContent, Typography, Box, useMediaQuery, useTheme } from '@mui/material';
 import {
     Image as ImageIcon,
     VideoLibrary as VideoIcon,
@@ -11,6 +11,10 @@ import {
 import { formatNumber } from '../utils/helpers';
 
 const OverviewCards = ({ userStats }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+    const shouldAnimate = !isMobile && !prefersReducedMotion;
 
     // Memoize cards config to prevent recreation on every render
     const cards = useMemo(() => [
@@ -82,17 +86,18 @@ const OverviewCards = ({ userStats }) => {
                                 color: 'white',
                                 borderRadius: 4,
                                 boxShadow: `0 8px 25px ${card.shadowColor}`,
-                                transition: 'all 0.25s ease',
+                                transition: shouldAnimate ? 'transform 0.2s ease, box-shadow 0.2s ease' : 'none',
                                 position: 'relative',
                                 overflow: 'hidden',
                                 cursor: 'pointer',
-                                '&:hover': {
-                                    transform: 'translateY(-8px) scale(1.02)',
-                                    boxShadow: `0 20px 40px ${card.shadowColor}`,
-                                },
-                                '&:active': {
+                                willChange: shouldAnimate ? 'transform' : 'auto',
+                                '&:hover': shouldAnimate ? {
+                                    transform: 'translateY(-4px)',
+                                    boxShadow: `0 12px 30px ${card.shadowColor}`,
+                                } : {},
+                                '&:active': shouldAnimate ? {
                                     transform: 'scale(0.98)',
-                                },
+                                } : {},
                                 '&::before': {
                                     content: '""',
                                     position: 'absolute',
@@ -103,7 +108,7 @@ const OverviewCards = ({ userStats }) => {
                                     background: 'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%, rgba(0,0,0,0.1) 100%)',
                                     pointerEvents: 'none',
                                 },
-                                '&::after': {
+                                '&::after': shouldAnimate ? {
                                     content: '""',
                                     position: 'absolute',
                                     top: '-50%',
@@ -112,7 +117,7 @@ const OverviewCards = ({ userStats }) => {
                                     height: '200%',
                                     background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3) 0%, transparent 50%)',
                                     pointerEvents: 'none',
-                                },
+                                } : {},
                             }}
                         >
                             <CardContent
@@ -129,14 +134,14 @@ const OverviewCards = ({ userStats }) => {
                                 <Box
                                     sx={{
                                         bgcolor: 'rgba(255, 255, 255, 0.25)',
-                                        backdropFilter: 'blur(8px)',
+                                        backdropFilter: { xs: 'none', md: 'blur(8px)' },
                                         borderRadius: 3,
                                         padding: 1.5,
                                         display: 'inline-flex',
                                         marginBottom: 1.5,
                                         border: '1px solid rgba(255, 255, 255, 0.3)',
-                                        transition: 'transform 0.3s ease',
-                                        '&:hover': { transform: 'scale(1.1)' },
+                                        transition: shouldAnimate ? 'transform 0.2s ease' : 'none',
+                                        '&:hover': shouldAnimate ? { transform: 'scale(1.05)' } : {},
                                     }}
                                 >
                                     <IconComponent sx={{ fontSize: { xs: 28, md: 32 } }} />
