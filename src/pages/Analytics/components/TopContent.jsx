@@ -1,14 +1,19 @@
-import { Card, Typography, Box, Stack, Button, alpha, useTheme } from '@mui/material';
-import { EmojiEvents as TrophyIcon, Comment, TrendingUp, Image as ImageIcon, VideoLibrary as VideoIcon, ThumbUp, OpenInNew as OpenIcon } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
+import { useState, useCallback } from 'react';
+import { Card, Typography, Box, Stack, IconButton, Tooltip, alpha, useTheme, CircularProgress } from '@mui/material';
+import { EmojiEvents as TrophyIcon, Comment, TrendingUp, Image as ImageIcon, VideoLibrary as VideoIcon, ThumbUp } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import useThemeTokens from '../../../hooks/useThemeTokens';
+import PostModal from '../../../components/PostCard/PostModal';
+import { postsAPI, reelsAPI } from '../../../services/api';
+import { useNotifications } from '../../../context/NotificationContext';
 
 const TopContent = ({ topContent }) => {
-    const navigate = useNavigate();
+    const [selectedContent, setSelectedContent] = useState(null);
+    const [loadingContent, setLoadingContent] = useState(false);
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const themeTokens = useThemeTokens();
+    const { showSnackbar } = useNotifications();
 
     // Rank badge gradients
     const rankGradients = [
@@ -28,6 +33,40 @@ const TopContent = ({ topContent }) => {
             transition: { delay: i * 0.1, duration: 0.3 },
         }),
     };
+
+    // Fetch full content data when opening modal
+    const handleContentClick = useCallback(async (content) => {
+        if (loadingContent) return; // Prevent multiple clicks
+        
+        setLoadingContent(true);
+        try {
+            const response = content.type === 'post'
+                ? await postsAPI.getPost(content.id)
+                : await reelsAPI.getReel(content.id);
+            
+            // Response structure: { data: { post: {...} } } or { data: { reel: {...} } }
+            const fullContent = response.data[content.type];
+            
+            if (!fullContent) {
+                throw new Error('Content not found in response');
+            }
+            
+            // Validate that required fields exist
+            if (!fullContent.author || !fullContent.author.username) {
+                throw new Error('Content missing author information');
+            }
+            
+            // Ensure the content has the type field
+            const contentWithType = { ...fullContent, type: content.type };
+            setSelectedContent(contentWithType);
+        } catch (error) {
+            console.error('Failed to fetch content:', error);
+            showSnackbar(error.message || 'Failed to load content', 'error');
+            setSelectedContent(null); // Ensure modal doesn't open with invalid data
+        } finally {
+            setLoadingContent(false);
+        }
+    }, [loadingContent, showSnackbar]);
 
     return (
         <Card
@@ -151,7 +190,7 @@ const TopContent = ({ topContent }) => {
                                     boxSizing: 'border-box',
                                     cursor: 'pointer',
                                 }}
-                                onClick={() => navigate(`/fact-check/${content.type}/${content.id}`)}
+                                onClick={() => handleContentClick(content)}
                             >
                                 {/* Rank Badge */}
                                 <Box
@@ -254,33 +293,51 @@ const TopContent = ({ topContent }) => {
                                 </Box>
 
                                 {/* Action Button */}
-                                <Button
-                                    component={motion.button}
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    variant="contained"
-                                    size="small"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        navigate(`/fact-check/${content.type}/${content.id}`);
-                                    }}
-                                    endIcon={<OpenIcon sx={{ fontSize: 14 }} />}
-                                    sx={{
-                                        fontSize: { xs: '0.6875rem', sm: '0.75rem' },
-                                        padding: { xs: '6px 12px', sm: '8px 16px' },
-                                        fontWeight: 700,
-                                        minWidth: { xs: '70px', sm: '90px' },
-                                        borderRadius: 2,
-                                        flexShrink: 0,
-                                        background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-                                        boxShadow: '0 4px 15px rgba(245, 158, 11, 0.3)',
-                                        '&:hover': {
-                                            background: 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
-                                        },
-                                    }}
-                                >
-                                    View
-                                </Button>
+                                <Tooltip title={content.type === 'post' ? 'View Post' : 'View Reel'} arrow>
+                                    <span>
+                                        <IconButton
+                                            component={motion.button}
+                                            whileHover={{ scale: 1.1 }}
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleContentClick(content);
+                                            }}
+                                            disabled={loadingContent}
+                                            sx={{
+                                                flexShrink: 0,
+                                                background: content.type === 'post'
+                                                    ? 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'
+                                                    : 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)',
+                                                color: 'white',
+                                                width: { xs: 36, sm: 40 },
+                                                height: { xs: 36, sm: 40 },
+                                                boxShadow: content.type === 'post'
+                                                    ? '0 4px 15px rgba(99, 102, 241, 0.3)'
+                                                    : '0 4px 15px rgba(236, 72, 153, 0.3)',
+                                                '&:hover:not(:disabled)': {
+                                                    background: content.type === 'post'
+                                                        ? 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)'
+                                                        : 'linear-gradient(135deg, #db2777 0%, #be185d 100%)',
+                                                    boxShadow: content.type === 'post'
+                                                        ? '0 6px 20px rgba(99, 102, 241, 0.4)'
+                                                        : '0 6px 20px rgba(236, 72, 153, 0.4)',
+                                                },
+                                                '&:disabled': {
+                                                    opacity: 0.7,
+                                                },
+                                            }}
+                                        >
+                                            {loadingContent ? (
+                                                <CircularProgress size={16} sx={{ color: 'white' }} />
+                                            ) : content.type === 'post' ? (
+                                                <ImageIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
+                                            ) : (
+                                                <VideoIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
+                                            )}
+                                        </IconButton>
+                                    </span>
+                                </Tooltip>
                             </Box>
                         ))}
                     </Stack>
@@ -323,6 +380,16 @@ const TopContent = ({ topContent }) => {
                         Create content to see your top performers
                     </Typography>
                 </Box>
+            )}
+
+            {/* Post/Reel Modal */}
+            {selectedContent && (
+                <PostModal
+                    isOpen={!!selectedContent}
+                    onClose={() => setSelectedContent(null)}
+                    item={selectedContent}
+                    isPost={selectedContent.type === 'post'}
+                />
             )}
         </Card>
     );
