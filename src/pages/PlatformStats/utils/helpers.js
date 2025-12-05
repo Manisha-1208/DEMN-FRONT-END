@@ -9,21 +9,21 @@
  * @returns {string} Formatted number string
  */
 export const formatNumber = (num) => {
-  if (num === null || num === undefined) return '0';
-  
-  const absNum = Math.abs(num);
-  
-  if (absNum >= 1e9) {
-    return (num / 1e9).toFixed(1).replace(/\.0$/, '') + 'B';
-  }
-  if (absNum >= 1e6) {
-    return (num / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
-  }
-  if (absNum >= 1e3) {
-    return (num / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
-  }
-  
-  return num.toLocaleString();
+	if (num === null || num === undefined) return "0";
+
+	const absNum = Math.abs(num);
+
+	if (absNum >= 1e9) {
+		return `${(num / 1e9).toFixed(1).replace(/\.0$/, "")}B`;
+	}
+	if (absNum >= 1e6) {
+		return `${(num / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
+	}
+	if (absNum >= 1e3) {
+		return `${(num / 1e3).toFixed(1).replace(/\.0$/, "")}K`;
+	}
+
+	return num.toLocaleString();
 };
 
 /**
@@ -33,8 +33,8 @@ export const formatNumber = (num) => {
  * @returns {string} Formatted percentage string
  */
 export const formatPercentage = (value, decimals = 1) => {
-  if (value === null || value === undefined) return '0%';
-  return `${value.toFixed(decimals)}%`;
+	if (value === null || value === undefined) return "0%";
+	return `${value.toFixed(decimals)}%`;
 };
 
 /**
@@ -44,8 +44,8 @@ export const formatPercentage = (value, decimals = 1) => {
  * @returns {number} Percentage value
  */
 export const calculatePercentage = (part, total) => {
-  if (!total || total === 0) return 0;
-  return (part / total) * 100;
+	if (!total || total === 0) return 0;
+	return (part / total) * 100;
 };
 
 /**
@@ -54,16 +54,16 @@ export const calculatePercentage = (part, total) => {
  * @returns {string} MUI color token
  */
 export const getStatusColor = (status) => {
-  const colorMap = {
-    verified: 'success',
-    disputed: 'error',
-    unverified: 'warning',
-    pending: 'info',
-    no_claims: 'info',
-    personal: 'secondary',
-    not_applicable: 'default',
-  };
-  return colorMap[status] || 'default';
+	const colorMap = {
+		verified: "success",
+		disputed: "error",
+		unverified: "warning",
+		pending: "info",
+		no_claims: "info",
+		personal: "secondary",
+		not_applicable: "default",
+	};
+	return colorMap[status] || "default";
 };
 
 /**
@@ -72,16 +72,16 @@ export const getStatusColor = (status) => {
  * @returns {string} Icon name
  */
 export const getStatusIcon = (status) => {
-  const iconMap = {
-    verified: 'CheckCircle',
-    disputed: 'Error',
-    unverified: 'HelpOutline',
-    pending: 'Schedule',
-    no_claims: 'Info',
-    personal: 'Person',
-    not_applicable: 'Remove',
-  };
-  return iconMap[status] || 'Info';
+	const iconMap = {
+		verified: "CheckCircle",
+		disputed: "Error",
+		unverified: "HelpOutline",
+		pending: "Schedule",
+		no_claims: "Info",
+		personal: "Person",
+		not_applicable: "Remove",
+	};
+	return iconMap[status] || "Info";
 };
 
 /**
@@ -91,35 +91,36 @@ export const getStatusIcon = (status) => {
  * @returns {string} Time ago string
  */
 export const formatTimeAgo = (date) => {
-  if (!date) return 'N/A';
-  
-  // ─── TIMEZONE CONVERSION ─── Parse UTC timestamp and convert to user's local timezone
-  const normalizedTimestamp = typeof date === 'string' && !date.endsWith('Z') && date.includes('T')
-    ? `${date}Z`
-    : date;
-  
-  const now = new Date();
-  const past = new Date(normalizedTimestamp);
-  
-  if (isNaN(past.getTime())) return 'N/A';
-  
-  const diffMs = now - past;
-  const diffSecs = Math.floor(diffMs / 1000);
-  const diffMins = Math.floor(diffSecs / 60);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
+	if (!date) return "N/A";
 
-  if (diffSecs < 60) return 'just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-  
-  // For older dates, show formatted date in user's local timezone
-  return past.toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: past.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
-  });
+	// ─── TIMEZONE CONVERSION ─── Parse UTC timestamp and convert to user's local timezone
+	const normalizedTimestamp =
+		typeof date === "string" && !date.endsWith("Z") && date.includes("T")
+			? `${date}Z`
+			: date;
+
+	const now = new Date();
+	const past = new Date(normalizedTimestamp);
+
+	if (Number.isNaN(past.getTime())) return "N/A";
+
+	const diffMs = now - past;
+	const diffSecs = Math.floor(diffMs / 1000);
+	const diffMins = Math.floor(diffSecs / 60);
+	const diffHours = Math.floor(diffMins / 60);
+	const diffDays = Math.floor(diffHours / 24);
+
+	if (diffSecs < 60) return "just now";
+	if (diffMins < 60) return `${diffMins}m ago`;
+	if (diffHours < 24) return `${diffHours}h ago`;
+	if (diffDays < 7) return `${diffDays}d ago`;
+
+	// For older dates, show formatted date in user's local timezone
+	return past.toLocaleDateString(undefined, {
+		day: "numeric",
+		month: "short",
+		year: past.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+	});
 };
 
 /**
@@ -129,9 +130,9 @@ export const formatTimeAgo = (date) => {
  * @returns {string} Truncated text
  */
 export const truncateText = (text, maxLength = 100) => {
-  if (!text) return '';
-  if (text.length <= maxLength) return text;
-  return text.substring(0, maxLength).trim() + '...';
+	if (!text) return "";
+	if (text.length <= maxLength) return text;
+	return `${text.substring(0, maxLength).trim()}...`;
 };
 
 /**
@@ -140,21 +141,21 @@ export const truncateText = (text, maxLength = 100) => {
  * @param {string} type - Gradient type
  * @returns {string} CSS gradient string
  */
-export const getThemeGradient = (mode, type = 'primary') => {
-  const gradients = {
-    light: {
-      primary: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)',
-      secondary: 'linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%)',
-      success: 'linear-gradient(135deg, #10B981 0%, #34D399 100%)',
-    },
-    dark: {
-      primary: 'linear-gradient(135deg, #A78BFA 0%, #F472B6 100%)',
-      secondary: 'linear-gradient(135deg, #60A5FA 0%, #22D3EE 100%)',
-      success: 'linear-gradient(135deg, #34D399 0%, #6EE7B7 100%)',
-    },
-  };
-  
-  return gradients[mode]?.[type] || gradients.light.primary;
+export const getThemeGradient = (mode, type = "primary") => {
+	const gradients = {
+		light: {
+			primary: "linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)",
+			secondary: "linear-gradient(135deg, #3B82F6 0%, #06B6D4 100%)",
+			success: "linear-gradient(135deg, #10B981 0%, #34D399 100%)",
+		},
+		dark: {
+			primary: "linear-gradient(135deg, #A78BFA 0%, #F472B6 100%)",
+			secondary: "linear-gradient(135deg, #60A5FA 0%, #22D3EE 100%)",
+			success: "linear-gradient(135deg, #34D399 0%, #6EE7B7 100%)",
+		},
+	};
+
+	return gradients[mode]?.[type] || gradients.light.primary;
 };
 
 /**
@@ -165,24 +166,24 @@ export const getThemeGradient = (mode, type = 'primary') => {
  * @returns {string} Interpolated color (hex)
  */
 export const interpolateColor = (color1, color2, factor) => {
-  const hex = (x) => {
-    const hexStr = x.toString(16);
-    return hexStr.length === 1 ? '0' + hexStr : hexStr;
-  };
-  
-  const r1 = Number.parseInt(color1.slice(1, 3), 16);
-  const g1 = Number.parseInt(color1.slice(3, 5), 16);
-  const b1 = Number.parseInt(color1.slice(5, 7), 16);
-  
-  const r2 = Number.parseInt(color2.slice(1, 3), 16);
-  const g2 = Number.parseInt(color2.slice(3, 5), 16);
-  const b2 = Number.parseInt(color2.slice(5, 7), 16);
-  
-  const r = Math.round(r1 + factor * (r2 - r1));
-  const g = Math.round(g1 + factor * (g2 - g1));
-  const b = Math.round(b1 + factor * (b2 - b1));
-  
-  return `#${hex(r)}${hex(g)}${hex(b)}`;
+	const hex = (x) => {
+		const hexStr = x.toString(16);
+		return hexStr.length === 1 ? `0${hexStr}` : hexStr;
+	};
+
+	const r1 = Number.parseInt(color1.slice(1, 3), 16);
+	const g1 = Number.parseInt(color1.slice(3, 5), 16);
+	const b1 = Number.parseInt(color1.slice(5, 7), 16);
+
+	const r2 = Number.parseInt(color2.slice(1, 3), 16);
+	const g2 = Number.parseInt(color2.slice(3, 5), 16);
+	const b2 = Number.parseInt(color2.slice(5, 7), 16);
+
+	const r = Math.round(r1 + factor * (r2 - r1));
+	const g = Math.round(g1 + factor * (g2 - g1));
+	const b = Math.round(b1 + factor * (b2 - b1));
+
+	return `#${hex(r)}${hex(g)}${hex(b)}`;
 };
 
 /**
@@ -191,9 +192,9 @@ export const interpolateColor = (color1, color2, factor) => {
  * @returns {string} Number with ordinal suffix
  */
 export const getOrdinal = (n) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+	const s = ["th", "st", "nd", "rd"];
+	const v = n % 100;
+	return n + (s[(v - 20) % 10] || s[v] || s[0]);
 };
 
 /**
@@ -203,27 +204,27 @@ export const getOrdinal = (n) => {
  * @returns {Function} Debounced function
  */
 export const debounce = (func, wait) => {
-  let timeout;
-  return function executedFunction(...args) {
-    const later = () => {
-      clearTimeout(timeout);
-      func(...args);
-    };
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-  };
+	let timeout;
+	return function executedFunction(...args) {
+		const later = () => {
+			clearTimeout(timeout);
+			func(...args);
+		};
+		clearTimeout(timeout);
+		timeout = setTimeout(later, wait);
+	};
 };
 
 export default {
-  formatNumber,
-  formatPercentage,
-  calculatePercentage,
-  getStatusColor,
-  getStatusIcon,
-  formatTimeAgo,
-  truncateText,
-  getThemeGradient,
-  interpolateColor,
-  getOrdinal,
-  debounce,
+	formatNumber,
+	formatPercentage,
+	calculatePercentage,
+	getStatusColor,
+	getStatusIcon,
+	formatTimeAgo,
+	truncateText,
+	getThemeGradient,
+	interpolateColor,
+	getOrdinal,
+	debounce,
 };

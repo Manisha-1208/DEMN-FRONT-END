@@ -3,7 +3,7 @@
  * Beautiful, immersive animations for the marketing-style stats page
  */
 
-import { keyframes } from '@mui/material';
+import { keyframes } from "@mui/material";
 
 // Hero gradient shift animation
 export const gradientShift = keyframes`
@@ -203,21 +203,21 @@ export const orbit = keyframes`
 `;
 
 export default {
-  gradientShift,
-  float,
-  pulseGlow,
-  countUp,
-  rotate,
-  scalePulse,
-  shimmer,
-  wave,
-  particleFloat,
-  networkPulse,
-  scanLine,
-  slideUp,
-  borderGlow,
-  fillBar,
-  blink,
-  rotate3D,
-  orbit,
+	gradientShift,
+	float,
+	pulseGlow,
+	countUp,
+	rotate,
+	scalePulse,
+	shimmer,
+	wave,
+	particleFloat,
+	networkPulse,
+	scanLine,
+	slideUp,
+	borderGlow,
+	fillBar,
+	blink,
+	rotate3D,
+	orbit,
 };

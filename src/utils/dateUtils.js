@@ -1,7 +1,7 @@
 /**
  * ═══════════════════════════════════════════════════════════
  * TIMEZONE-AWARE DATE UTILITIES
- * 
+ *
  * All backend timestamps are in UTC. These utilities convert
  * UTC timestamps to the user's local timezone for display.
  * ═══════════════════════════════════════════════════════════
@@ -14,17 +14,17 @@
  * @returns {Date} Date object in user's local timezone
  */
 export const parseUTCDate = (timestamp) => {
-  if (!timestamp) return null;
-  
-  // If timestamp already has 'Z', new Date() will parse it as UTC
-  // If it doesn't, we assume it's UTC and add 'Z' if needed
-  const normalizedTimestamp = timestamp.endsWith('Z') 
-    ? timestamp 
-    : timestamp.includes('T') 
-      ? `${timestamp}Z` 
-      : timestamp;
-  
-  return new Date(normalizedTimestamp);
+	if (!timestamp) return null;
+
+	// If timestamp already has 'Z', new Date() will parse it as UTC
+	// If it doesn't, we assume it's UTC and add 'Z' if needed
+	const normalizedTimestamp = timestamp.endsWith("Z")
+		? timestamp
+		: timestamp.includes("T")
+			? `${timestamp}Z`
+			: timestamp;
+
+	return new Date(normalizedTimestamp);
 };
 
 /**
@@ -34,32 +34,31 @@ export const parseUTCDate = (timestamp) => {
  * @returns {string} Relative time string
  */
 export const formatTimeAgo = (timestamp) => {
-  if (!timestamp) return 'N/A';
-  
-  const date = typeof timestamp === 'string' 
-    ? parseUTCDate(timestamp) 
-    : timestamp;
-  
-  if (!date || isNaN(date.getTime())) return 'N/A';
-  
-  const now = new Date();
-  const diffMs = now - date;
-  const diffSecs = Math.floor(diffMs / 1000);
-  const diffMins = Math.floor(diffSecs / 60);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
+	if (!timestamp) return "N/A";
 
-  if (diffSecs < 60) return 'just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-  
-  // For older dates, show formatted date in local timezone
-  return date.toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
-  });
+	const date =
+		typeof timestamp === "string" ? parseUTCDate(timestamp) : timestamp;
+
+	if (!date || Number.isNaN(date.getTime())) return "N/A";
+
+	const now = new Date();
+	const diffMs = now - date;
+	const diffSecs = Math.floor(diffMs / 1000);
+	const diffMins = Math.floor(diffSecs / 60);
+	const diffHours = Math.floor(diffMins / 60);
+	const diffDays = Math.floor(diffHours / 24);
+
+	if (diffSecs < 60) return "just now";
+	if (diffMins < 60) return `${diffMins}m ago`;
+	if (diffHours < 24) return `${diffHours}h ago`;
+	if (diffDays < 7) return `${diffDays}d ago`;
+
+	// For older dates, show formatted date in local timezone
+	return date.toLocaleDateString(undefined, {
+		day: "numeric",
+		month: "short",
+		year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+	});
 };
 
 /**
@@ -69,24 +68,23 @@ export const formatTimeAgo = (timestamp) => {
  * @returns {string} Formatted date/time string
  */
 export const formatDateTime = (timestamp, options = {}) => {
-  if (!timestamp) return 'N/A';
-  
-  const date = typeof timestamp === 'string' 
-    ? parseUTCDate(timestamp) 
-    : timestamp;
-  
-  if (!date || isNaN(date.getTime())) return 'N/A';
-  
-  const defaultOptions = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    ...options,
-  };
-  
-  return date.toLocaleString(undefined, defaultOptions);
+	if (!timestamp) return "N/A";
+
+	const date =
+		typeof timestamp === "string" ? parseUTCDate(timestamp) : timestamp;
+
+	if (!date || Number.isNaN(date.getTime())) return "N/A";
+
+	const defaultOptions = {
+		day: "numeric",
+		month: "short",
+		year: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+		...options,
+	};
+
+	return date.toLocaleString(undefined, defaultOptions);
 };
 
 /**
@@ -96,22 +94,21 @@ export const formatDateTime = (timestamp, options = {}) => {
  * @returns {string} Formatted date string
  */
 export const formatDate = (timestamp, options = {}) => {
-  if (!timestamp) return 'N/A';
-  
-  const date = typeof timestamp === 'string' 
-    ? parseUTCDate(timestamp) 
-    : timestamp;
-  
-  if (!date || isNaN(date.getTime())) return 'N/A';
-  
-  const defaultOptions = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    ...options,
-  };
-  
-  return date.toLocaleDateString(undefined, defaultOptions);
+	if (!timestamp) return "N/A";
+
+	const date =
+		typeof timestamp === "string" ? parseUTCDate(timestamp) : timestamp;
+
+	if (!date || Number.isNaN(date.getTime())) return "N/A";
+
+	const defaultOptions = {
+		day: "numeric",
+		month: "short",
+		year: "numeric",
+		...options,
+	};
+
+	return date.toLocaleDateString(undefined, defaultOptions);
 };
 
 /**
@@ -121,20 +118,18 @@ export const formatDate = (timestamp, options = {}) => {
  * @returns {string} Formatted time string
  */
 export const formatTime = (timestamp, options = {}) => {
-  if (!timestamp) return 'N/A';
-  
-  const date = typeof timestamp === 'string' 
-    ? parseUTCDate(timestamp) 
-    : timestamp;
-  
-  if (!date || isNaN(date.getTime())) return 'N/A';
-  
-  const defaultOptions = {
-    hour: '2-digit',
-    minute: '2-digit',
-    ...options,
-  };
-  
-  return date.toLocaleTimeString(undefined, defaultOptions);
-};
+	if (!timestamp) return "N/A";
 
+	const date =
+		typeof timestamp === "string" ? parseUTCDate(timestamp) : timestamp;
+
+	if (!date || Number.isNaN(date.getTime())) return "N/A";
+
+	const defaultOptions = {
+		hour: "2-digit",
+		minute: "2-digit",
+		...options,
+	};
+
+	return date.toLocaleTimeString(undefined, defaultOptions);
+};

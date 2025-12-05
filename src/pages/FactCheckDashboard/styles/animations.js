@@ -1,4 +1,4 @@
-import { keyframes } from '@mui/material';
+import { keyframes } from "@mui/material";
 
 // Progress bar indeterminate animation
 export const indeterminateProgress = keyframes`

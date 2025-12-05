@@ -10,231 +10,248 @@
  * ═══════════════════════════════════════════════════════════
  */
 
-import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
-import { NotificationProvider } from './context/NotificationContext';
-import { Box } from '@mui/material';
-
+import { Box } from "@mui/material";
+import { lazy, Suspense } from "react";
+import {
+	Navigate,
+	Route,
+	BrowserRouter as Router,
+	Routes,
+	useLocation,
+} from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { NotificationProvider } from "./context/NotificationContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import Home from "./pages/Home";
 // Eagerly loaded pages (needed immediately)
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Home from './pages/Home';
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 
 // Lazy loaded pages (loaded on demand)
-const Feed = lazy(() => import('./pages/Feed'));
-const Explore = lazy(() => import('./pages/Explore'));
-const Reels = lazy(() => import('./pages/Reels'));
-const Profile = lazy(() => import('./pages/Profile'));
-const CreatePost = lazy(() => import('./pages/CreatePost'));
-const CreateReel = lazy(() => import('./pages/CreateReel'));
-const FactCheckDashboard = lazy(() => import('./pages/FactCheckDashboard'));
-const Analytics = lazy(() => import('./pages/Analytics'));
-const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
-const PlatformStats = lazy(() => import('./pages/PlatformStats'));
+const Feed = lazy(() => import("./pages/Feed"));
+const Explore = lazy(() => import("./pages/Explore"));
+const Reels = lazy(() => import("./pages/Reels"));
+const Profile = lazy(() => import("./pages/Profile"));
+const CreatePost = lazy(() => import("./pages/CreatePost"));
+const CreateReel = lazy(() => import("./pages/CreateReel"));
+const FactCheckDashboard = lazy(() => import("./pages/FactCheckDashboard"));
+const Analytics = lazy(() => import("./pages/Analytics"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const PlatformStats = lazy(() => import("./pages/PlatformStats"));
 
+import { LoadingScreen, ProcessingTracker } from "./components/feedback";
+import InstallPWA from "./components/InstallPWA";
 // Components
-import Navbar from './components/Navbar';
-import {
-  ProcessingTracker,
-  LoadingScreen,
-} from './components/feedback';
-import InstallPWA from './components/InstallPWA';
+import Navbar from "./components/Navbar";
 
 // ─── ROUTING FLOW: Step 3/4 ─── Check authentication, redirect to login if unauthenticated
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+	const { isAuthenticated, loading } = useAuth();
 
-  if (loading) {
-    return null;
-  }
+	if (loading) {
+		return null;
+	}
 
-  return isAuthenticated ? children : <Navigate to="/login" />;
+	return isAuthenticated ? children : <Navigate to="/login" />;
 };
 
 // ─── ROUTING FLOW: Step 4/4 ─── Redirect authenticated users to feed, show public pages for guests
 const PublicRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+	const { isAuthenticated, loading } = useAuth();
 
-  if (loading) {
-    return null;
-  }
+	if (loading) {
+		return null;
+	}
 
-  return !isAuthenticated ? children : <Navigate to="/feed" />;
+	return !isAuthenticated ? children : <Navigate to="/feed" />;
 };
 
 const ContentWrapper = ({ children, hasNavbar, hasBottomNav }) => (
-  <Box
-    component="main"
-    sx={{
-      minHeight: '100vh',
-      bgcolor: 'background.default',
-      pt: {
-        xs: hasNavbar ? 'calc(var(--app-mobile-top-offset, 0px) + env(safe-area-inset-top))' : 0,
-        lg: 0,
-      },
-      pb: {
-        xs: hasBottomNav ? 'calc(var(--app-mobile-bottom-offset, 0px) + env(safe-area-inset-bottom))' : 0,
-        md: 0,
-      },
-      transition: 'padding 0.2s ease',
-    }}
-  >
-    {children}
-  </Box>
+	<Box
+		component="main"
+		sx={{
+			minHeight: "100vh",
+			bgcolor: "background.default",
+			pt: {
+				xs: hasNavbar
+					? "calc(var(--app-mobile-top-offset, 0px) + env(safe-area-inset-top))"
+					: 0,
+				lg: 0,
+			},
+			pb: {
+				xs: hasBottomNav
+					? "calc(var(--app-mobile-bottom-offset, 0px) + env(safe-area-inset-bottom))"
+					: 0,
+				md: 0,
+			},
+			transition: "padding 0.2s ease",
+		}}
+	>
+		{children}
+	</Box>
 );
 
 function AppRoutes() {
-  // ─── ROUTING FLOW: Step 2/4 ─── Define routes, lazy load components, render with route protection
-  const location = useLocation();
-  const { loading, isAuthenticated } = useAuth();
+	// ─── ROUTING FLOW: Step 2/4 ─── Define routes, lazy load components, render with route protection
+	const location = useLocation();
+	const { loading, isAuthenticated } = useAuth();
 
-  if (loading) {
-    return <LoadingScreen />;
-  }
+	if (loading) {
+		return <LoadingScreen />;
+	}
 
-  const noNavRoutes = ['/', '/login', '/register', '/stats'];
-  const showNavbar = !noNavRoutes.includes(location.pathname);
+	const noNavRoutes = ["/", "/login", "/register", "/stats"];
+	const showNavbar = !noNavRoutes.includes(location.pathname);
 
-  return (
-    <>
-      {showNavbar && <Navbar />}
+	return (
+		<>
+			{showNavbar && <Navbar />}
 
-      <ContentWrapper hasNavbar={showNavbar} hasBottomNav={showNavbar && isAuthenticated}>
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={<Home />} />
-          <Route
-            path="/login"
-            element={
-              <PublicRoute>
-                <Login />
-              </PublicRoute>
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <PublicRoute>
-                <Register />
-              </PublicRoute>
-            }
-          />
-          <Route path="/privacy" element={
-            <Suspense fallback={<LoadingScreen />}>
-              <PrivacyPolicy />
-            </Suspense>
-          } />
-          <Route path="/stats" element={
-            <Suspense fallback={<LoadingScreen />}>
-              <PlatformStats />
-            </Suspense>
-          } />
+			<ContentWrapper
+				hasNavbar={showNavbar}
+				hasBottomNav={showNavbar && isAuthenticated}
+			>
+				<Routes>
+					{/* Public Routes */}
+					<Route path="/" element={<Home />} />
+					<Route
+						path="/login"
+						element={
+							<PublicRoute>
+								<Login />
+							</PublicRoute>
+						}
+					/>
+					<Route
+						path="/register"
+						element={
+							<PublicRoute>
+								<Register />
+							</PublicRoute>
+						}
+					/>
+					<Route
+						path="/privacy"
+						element={
+							<Suspense fallback={<LoadingScreen />}>
+								<PrivacyPolicy />
+							</Suspense>
+						}
+					/>
+					<Route
+						path="/stats"
+						element={
+							<Suspense fallback={<LoadingScreen />}>
+								<PlatformStats />
+							</Suspense>
+						}
+					/>
 
-          {/* Protected Routes */}
-          <Route
-            path="/feed"
-            element={
-              <ProtectedRoute>
-                <Suspense fallback={<LoadingScreen />}>
-                  <Feed />
-                </Suspense>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/explore"
-            element={
-              <ProtectedRoute>
-                <Suspense fallback={<LoadingScreen />}>
-                  <Explore />
-                </Suspense>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/reels"
-            element={
-              <ProtectedRoute>
-                <Suspense fallback={<LoadingScreen />}>
-                  <Reels />
-                </Suspense>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/create/post"
-            element={
-              <ProtectedRoute>
-                <Suspense fallback={<LoadingScreen />}>
-                  <CreatePost />
-                </Suspense>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/create/reel"
-            element={
-              <ProtectedRoute>
-                <Suspense fallback={<LoadingScreen />}>
-                  <CreateReel />
-                </Suspense>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/fact-check/:type/:id"
-            element={
-              <ProtectedRoute>
-                <Suspense fallback={<LoadingScreen />}>
-                  <FactCheckDashboard />
-                </Suspense>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/profile/:username"
-            element={
-              <ProtectedRoute>
-                <Suspense fallback={<LoadingScreen />}>
-                  <Profile />
-                </Suspense>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/analytics"
-            element={
-              <ProtectedRoute>
-                <Suspense fallback={<LoadingScreen />}>
-                  <Analytics />
-                </Suspense>
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
-      </ContentWrapper>
-    </>
-  );
+					{/* Protected Routes */}
+					<Route
+						path="/feed"
+						element={
+							<ProtectedRoute>
+								<Suspense fallback={<LoadingScreen />}>
+									<Feed />
+								</Suspense>
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/explore"
+						element={
+							<ProtectedRoute>
+								<Suspense fallback={<LoadingScreen />}>
+									<Explore />
+								</Suspense>
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/reels"
+						element={
+							<ProtectedRoute>
+								<Suspense fallback={<LoadingScreen />}>
+									<Reels />
+								</Suspense>
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/create/post"
+						element={
+							<ProtectedRoute>
+								<Suspense fallback={<LoadingScreen />}>
+									<CreatePost />
+								</Suspense>
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/create/reel"
+						element={
+							<ProtectedRoute>
+								<Suspense fallback={<LoadingScreen />}>
+									<CreateReel />
+								</Suspense>
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/fact-check/:type/:id"
+						element={
+							<ProtectedRoute>
+								<Suspense fallback={<LoadingScreen />}>
+									<FactCheckDashboard />
+								</Suspense>
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/profile/:username"
+						element={
+							<ProtectedRoute>
+								<Suspense fallback={<LoadingScreen />}>
+									<Profile />
+								</Suspense>
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/analytics"
+						element={
+							<ProtectedRoute>
+								<Suspense fallback={<LoadingScreen />}>
+									<Analytics />
+								</Suspense>
+							</ProtectedRoute>
+						}
+					/>
+				</Routes>
+			</ContentWrapper>
+		</>
+	);
 }
 
 function App() {
-  // ─── ROUTING FLOW: Step 1/4 ─── Initialize context providers (Theme → Auth → Router → Notification)
-  return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <NotificationProvider>
-            <AppRoutes />
+	// ─── ROUTING FLOW: Step 1/4 ─── Initialize context providers (Theme → Auth → Router → Notification)
+	return (
+		<ThemeProvider>
+			<AuthProvider>
+				<Router
+					future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+				>
+					<NotificationProvider>
+						<AppRoutes />
 
-            <ProcessingTracker />
-            <InstallPWA />
-          </NotificationProvider>
-        </Router>
-      </AuthProvider>
-    </ThemeProvider>
-  );
+						<ProcessingTracker />
+						<InstallPWA />
+					</NotificationProvider>
+				</Router>
+			</AuthProvider>
+		</ThemeProvider>
+	);
 }
 
 export default App;

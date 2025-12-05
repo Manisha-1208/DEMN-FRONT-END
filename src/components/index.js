@@ -1,58 +1,53 @@
 /**
  * Components Index
  * Central export point for all components
- * 
+ *
  * Structure:
  * - mobile/    - Mobile-specific components (bottom sheets, etc.)
  * - feedback/  - Loading states, skeletons, error displays
  * - PostCard/  - Post-related components and modals
  */
 
-// ==================== MOBILE COMPONENTS ====================
-export {
-  MobileBottomSheet,
-  BottomSheetOption,
-  BottomSheetOptionText,
-  BottomSheetOptionSubtext,
-  BottomSheetDivider,
-  BottomSheetButton,
-  BottomSheetIconBox,
-} from './mobile';
-
 // ==================== FEEDBACK COMPONENTS ====================
 export {
-  Spinner,
-  LoadingScreen,
-  EmptyState,
-  ProcessingTracker,
-  ErrorBoundary,
-  SkeletonPostCard,
-  SkeletonFeed,
-  SkeletonExplore,
-  SkeletonProfile,
-  SkeletonReels,
-} from './feedback';
+	EmptyState,
+	ErrorBoundary,
+	LoadingScreen,
+	ProcessingTracker,
+	SkeletonExplore,
+	SkeletonFeed,
+	SkeletonPostCard,
+	SkeletonProfile,
+	SkeletonReels,
+	Spinner,
+} from "./feedback";
+// ==================== MOBILE COMPONENTS ====================
+export {
+	BottomSheetButton,
+	BottomSheetDivider,
+	BottomSheetIconBox,
+	BottomSheetOption,
+	BottomSheetOptionSubtext,
+	BottomSheetOptionText,
+	MobileBottomSheet,
+} from "./mobile";
 
 // ==================== STANDALONE COMPONENTS ====================
 // These can be gradually moved to categorized folders
 
-// Layout
-export { default as Navbar } from './Navbar';
-
-// Social/Features
-export { default as CommentSection } from './CommentSection';
-export { default as NotificationBell } from './NotificationBell';
-
-// Forms
-export { default as AuthForm } from './AuthForm';
-export { default as CreateContentForm } from './CreateContentForm';
-
 // Modals
-export { default as AIConsentModal } from './AIConsentModal';
-export { default as EditProfileModal } from './EditProfileModal';
-
+export { default as AIConsentModal } from "./AIConsentModal";
+// Forms
+export { default as AuthForm } from "./AuthForm";
+// Social/Features
+export { default as CommentSection } from "./CommentSection";
+export { default as CreateContentForm } from "./CreateContentForm";
+export { default as EditProfileModal } from "./EditProfileModal";
 // Misc
-export { default as InstallPWA } from './InstallPWA';
+export { default as InstallPWA } from "./InstallPWA";
+// Layout
+export { default as Navbar } from "./Navbar";
+export { default as NotificationBell } from "./NotificationBell";
 
 // PostCard (main component - internal modals are private to PostCard)
-export { default as PostCard } from './PostCard';
+export { default as PostCard } from "./PostCard";
