@@ -1,5 +1,5 @@
-import { Card, Typography, Box, Stack, Button, alpha, useTheme } from '@mui/material';
-import { Assignment as ReportIcon, Image as ImageIcon, VideoLibrary as VideoIcon, OpenInNew as OpenIcon } from '@mui/icons-material';
+import { Card, Typography, Box, Stack, IconButton, Tooltip, alpha, useTheme } from '@mui/material';
+import { Assignment as ReportIcon, Image as ImageIcon, VideoLibrary as VideoIcon, Description as DescriptionIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import useThemeTokens from '../../../hooks/useThemeTokens';
 import { useMemo } from 'react';
@@ -277,37 +277,46 @@ const FactCheckReportsList = ({ reports, loading }) => {
                                 </Box>
 
                                 {/* Action Button */}
-                                <Button
-                                    component={motion.button}
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    variant="contained"
-                                    size="small"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        navigate(`/fact-check/${report.type}/${report.id}`);
-                                    }}
-                                    disabled={report.processing_status !== 'complete'}
-                                    endIcon={<OpenIcon sx={{ fontSize: 14 }} />}
-                                    sx={{
-                                        fontSize: { xs: '0.6875rem', sm: '0.75rem' },
-                                        padding: { xs: '6px 12px', sm: '8px 16px' },
-                                        fontWeight: 700,
-                                        minWidth: { xs: '70px', sm: '90px' },
-                                        borderRadius: 2,
-                                        flexShrink: 0,
-                                        background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-                                        boxShadow: '0 4px 15px rgba(99, 102, 241, 0.3)',
-                                        '&:hover': {
-                                            background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
-                                        },
-                                        '&:disabled': {
-                                            background: alpha(theme.palette.action.disabled, 0.3),
-                                        },
-                                    }}
-                                >
-                                    View
-                                </Button>
+                                <Tooltip title={report.processing_status === 'complete' ? 'View Report' : 'Report not ready'} arrow>
+                                    <span>
+                                        <IconButton
+                                            component={motion.button}
+                                            whileHover={{ scale: 1.1 }}
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                navigate(`/fact-check/${report.type}/${report.id}`);
+                                            }}
+                                            disabled={report.processing_status !== 'complete'}
+                                            sx={{
+                                                flexShrink: 0,
+                                                background: report.processing_status === 'complete'
+                                                    ? 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'
+                                                    : alpha(theme.palette.action.disabled, 0.2),
+                                                color: report.processing_status === 'complete' ? 'white' : 'text.disabled',
+                                                width: { xs: 36, sm: 40 },
+                                                height: { xs: 36, sm: 40 },
+                                                boxShadow: report.processing_status === 'complete'
+                                                    ? '0 4px 15px rgba(99, 102, 241, 0.3)'
+                                                    : 'none',
+                                                '&:hover': {
+                                                    background: report.processing_status === 'complete'
+                                                        ? 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)'
+                                                        : alpha(theme.palette.action.disabled, 0.3),
+                                                    boxShadow: report.processing_status === 'complete'
+                                                        ? '0 6px 20px rgba(99, 102, 241, 0.4)'
+                                                        : 'none',
+                                                },
+                                                '&:disabled': {
+                                                    background: alpha(theme.palette.action.disabled, 0.2),
+                                                    color: 'text.disabled',
+                                                },
+                                            }}
+                                        >
+                                            <DescriptionIcon sx={{ fontSize: { xs: 18, sm: 20 } }} />
+                                        </IconButton>
+                                    </span>
+                                </Tooltip>
                             </Box>
                         ))}
                     </Stack>
