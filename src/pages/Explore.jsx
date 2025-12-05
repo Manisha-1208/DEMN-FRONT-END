@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -28,6 +28,8 @@ import {
   VerifiedUser as VerifiedIcon,
   Favorite as FavoriteIcon,
   Comment as CommentIcon,
+  PlayArrow as PlayIcon,
+  VideoLibrary as VideoIcon,
 } from '@mui/icons-material';
 import { socialAPI, usersAPI, BACKEND_URL } from '../services/api';
 import { useInfiniteContent } from '../hooks/useInfiniteContent';
@@ -72,6 +74,8 @@ const Explore = () => {
   const [userSearchError, setUserSearchError] = useState(null);
   const [selectedPost, setSelectedPost] = useState(null);
   const [imageErrors, setImageErrors] = useState(new Set());
+  const [playingVideos, setPlayingVideos] = useState(new Set());
+  const videoRefs = useRef({});
 
   // Memoized onUpdate callback
   const handlePostUpdate = useCallback(() => {
@@ -153,11 +157,16 @@ const Explore = () => {
     let content = exploreItems;
     
     // First, filter out items without media (SDET approach)
+    // For posts: need image_url
+    // For reels: need either thumbnail_url OR video_url (video_url can be used as fallback)
     content = content.filter((item) => {
-      const hasMedia = 
-        (item.type === 'post' && item.image_url) ||
-        (item.type === 'reel' && item.thumbnail_url);
-      return hasMedia;
+      if (item.type === 'post') {
+        return !!item.image_url;
+      } else if (item.type === 'reel') {
+        // Reels can have thumbnail_url OR video_url (use video_url as fallback)
+        return !!(item.thumbnail_url || item.video_url);
+      }
+      return false; // Unknown type, filter out
     });
 
     // Then apply search filter if query exists
@@ -178,6 +187,59 @@ const Explore = () => {
 
     return content;
   }, [searchQuery, exploreItems, activeTab]);
+
+  // Intersection Observer for video autoplay
+  useEffect(() => {
+    if (activeTab !== 0) return; // Only for content tab
+
+    const observerOptions = {
+      root: null,
+      rootMargin: '100px',
+      threshold: 0.3,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const videoId = entry.target.dataset.videoId;
+        if (!videoId) return;
+
+        const video = entry.target;
+        if (!video || video.tagName !== 'VIDEO') return;
+
+        if (entry.isIntersecting) {
+          // Play video when it comes into view
+          video.play().then(() => {
+            setPlayingVideos((prev) => new Set([...prev, videoId]));
+          }).catch((err) => {
+            // Autoplay might be blocked by browser
+            console.log('Video autoplay prevented:', err);
+          });
+        } else {
+          // Pause video when it goes out of view
+          video.pause();
+          setPlayingVideos((prev) => {
+            const next = new Set(prev);
+            next.delete(videoId);
+            return next;
+          });
+        }
+      });
+    }, observerOptions);
+
+    // Observe all video elements after a short delay to ensure they're rendered
+    const timeoutId = setTimeout(() => {
+      Object.values(videoRefs.current).forEach((video) => {
+        if (video && video.tagName === 'VIDEO') {
+          observer.observe(video);
+        }
+      });
+    }, 100);
+
+    return () => {
+      clearTimeout(timeoutId);
+      observer.disconnect();
+    };
+  }, [filteredContent, activeTab]);
 
   const shouldShowInfiniteScroll = activeTab === 0 && !searchQuery && hasNextPage;
 
@@ -472,9 +534,11 @@ const Explore = () => {
                     const isBigBlock = (index + 1) % 12 === 0;
                     const itemKey = `${item.type}-${item.id}`;
                     const hasImageError = imageErrors.has(itemKey);
+                    // For posts: use image_url
+                    // For reels: prefer thumbnail_url, fallback to video_url if thumbnail is missing
                     const imageUrl = item.type === 'post' 
                       ? item.image_url 
-                      : item.thumbnail_url;
+                      : (item.thumbnail_url || item.video_url);
                     
                     // Handle image error
                     const handleImageError = () => {
@@ -502,14 +566,23 @@ const Explore = () => {
                                 opacity: 1,
                               },
                               '& .explore-image': {
-                                transform: 'scale(1.05)',
+                                transform: item.type === 'reel' ? 'scale(1.02)' : 'scale(1.05)',
+                              },
+                              // Pause video on hover for better UX
+                              '& video': {
+                                '&:not([data-playing="true"])': {
+                                  opacity: 0.8,
+                                },
                               },
                             },
                           },
                         }}
-                        onClick={() => {
+                        onClick={(e) => {
+                          // Don't open modal if clicking on video (video handles its own click)
+                          if (item.type === 'reel' && e.target.tagName === 'VIDEO') {
+                            return;
+                          }
                           // Fix: Use PostModal instead of navigation
-                          console.log('Clicked post:', item.id, item.type);
                           setSelectedPost(item);
                         }}
                       >
@@ -527,7 +600,89 @@ const Explore = () => {
                             overflow: 'hidden',
                           }}
                         >
-                          {!hasImageError && imageUrl ? (
+                          {item.type === 'reel' && item.video_url ? (
+                            // Reel with video - show video element with autoplay
+                            <>
+                              <Box
+                                component="video"
+                                data-video-id={itemKey}
+                                ref={(el) => {
+                                  if (el) {
+                                    videoRefs.current[itemKey] = el;
+                                  } else {
+                                    delete videoRefs.current[itemKey];
+                                  }
+                                }}
+                                src={`${BACKEND_URL}${item.video_url}`}
+                                muted
+                                loop
+                                playsInline
+                                preload="metadata"
+                                className="explore-image"
+                                onError={handleImageError}
+                                onPlay={() => {
+                                  setPlayingVideos((prev) => new Set([...prev, itemKey]));
+                                }}
+                                onPause={() => {
+                                  setPlayingVideos((prev) => {
+                                    const next = new Set(prev);
+                                    next.delete(itemKey);
+                                    return next;
+                                  });
+                                }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  const video = e.currentTarget;
+                                  if (video.paused) {
+                                    video.play();
+                                  } else {
+                                    video.pause();
+                                  }
+                                }}
+                                sx={{
+                                  width: '100%',
+                                  height: '100%',
+                                  objectFit: 'cover',
+                                  objectPosition: 'center',
+                                  display: 'block',
+                                  transition: 'transform 0.3s ease-out',
+                                }}
+                              />
+                              {/* Play overlay when paused */}
+                              {!playingVideos.has(itemKey) && (
+                                <Box
+                                  sx={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    bgcolor: 'rgba(0, 0, 0, 0.3)',
+                                    pointerEvents: 'none',
+                                  }}
+                                >
+                                  <Box
+                                    sx={{
+                                      width: 48,
+                                      height: 48,
+                                      borderRadius: '50%',
+                                      bgcolor: (theme) => alpha(theme.palette.common.white, 0.9),
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+                                    }}
+                                  >
+                                    <PlayIcon sx={{ fontSize: 24, color: 'secondary.main' }} />
+                                  </Box>
+                                </Box>
+                              )}
+                            </>
+                          ) : !hasImageError && imageUrl ? (
+                            // Post or reel with thumbnail - show image
                             <Box
                               component="img"
                               className="explore-image"
