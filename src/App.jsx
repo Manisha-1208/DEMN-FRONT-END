@@ -39,13 +39,6 @@ import Navbar from './components/Navbar';
 import {
   ProcessingTracker,
   LoadingScreen,
-  SkeletonFeed,
-  SkeletonExplore,
-  SkeletonProfile,
-  SkeletonReels,
-  SkeletonAnalyticsDashboard,
-  SkeletonFactCheckDashboard,
-  SkeletonCreateContent,
 } from './components/feedback';
 import InstallPWA from './components/InstallPWA';
 
@@ -139,12 +132,12 @@ function AppRoutes() {
             </Suspense>
           } />
 
-          {/* Protected Routes with Pixel-Perfect Skeletons */}
+          {/* Protected Routes */}
           <Route
             path="/feed"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<SkeletonFeed />}>
+                <Suspense fallback={<LoadingScreen />}>
                   <Feed />
                 </Suspense>
               </ProtectedRoute>
@@ -154,7 +147,7 @@ function AppRoutes() {
             path="/explore"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<SkeletonExplore />}>
+                <Suspense fallback={<LoadingScreen />}>
                   <Explore />
                 </Suspense>
               </ProtectedRoute>
@@ -164,7 +157,7 @@ function AppRoutes() {
             path="/reels"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<SkeletonReels />}>
+                <Suspense fallback={<LoadingScreen />}>
                   <Reels />
                 </Suspense>
               </ProtectedRoute>
@@ -174,7 +167,7 @@ function AppRoutes() {
             path="/create/post"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<SkeletonCreateContent />}>
+                <Suspense fallback={<LoadingScreen />}>
                   <CreatePost />
                 </Suspense>
               </ProtectedRoute>
@@ -184,7 +177,7 @@ function AppRoutes() {
             path="/create/reel"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<SkeletonCreateContent />}>
+                <Suspense fallback={<LoadingScreen />}>
                   <CreateReel />
                 </Suspense>
               </ProtectedRoute>
@@ -194,7 +187,7 @@ function AppRoutes() {
             path="/fact-check/:type/:id"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<SkeletonFactCheckDashboard />}>
+                <Suspense fallback={<LoadingScreen />}>
                   <FactCheckDashboard />
                 </Suspense>
               </ProtectedRoute>
@@ -204,7 +197,7 @@ function AppRoutes() {
             path="/profile/:username"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<SkeletonProfile />}>
+                <Suspense fallback={<LoadingScreen />}>
                   <Profile />
                 </Suspense>
               </ProtectedRoute>
@@ -214,7 +207,7 @@ function AppRoutes() {
             path="/analytics"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<SkeletonAnalyticsDashboard />}>
+                <Suspense fallback={<LoadingScreen />}>
                   <Analytics />
                 </Suspense>
               </ProtectedRoute>
