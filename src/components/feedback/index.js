@@ -18,7 +18,6 @@ export {
   SkeletonReels,
   SkeletonAnalyticsDashboard,
   SkeletonFactCheckDashboard,
-  SkeletonCreateContent,
   SkeletonReportList,
   MediaSkeleton,
   MediaErrorFallback,
