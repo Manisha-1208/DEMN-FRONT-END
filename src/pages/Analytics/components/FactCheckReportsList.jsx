@@ -1,12 +1,11 @@
 import { Card, Typography, Box, Stack, Button, alpha, useTheme } from '@mui/material';
 import { Assignment as ReportIcon, Image as ImageIcon, VideoLibrary as VideoIcon, OpenInNew as OpenIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import { SkeletonReportList } from '../../../components/feedback';
 import useThemeTokens from '../../../hooks/useThemeTokens';
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 
-const ReportsList = ({ reports, loading }) => {
+const FactCheckReportsList = ({ reports, loading }) => {
     const navigate = useNavigate();
     const themeTokens = useThemeTokens();
     const theme = useTheme();
@@ -16,7 +15,6 @@ const ReportsList = ({ reports, loading }) => {
         () => ({
             verified: { color: themeTokens.success, gradient: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' },
             disputed: { color: themeTokens.error, gradient: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)' },
-            mixed: { color: themeTokens.warning, gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' },
             pending: { color: themeTokens.warning, gradient: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' },
             not_applicable: { color: themeTokens.personal, gradient: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)' },
             personal: { color: themeTokens.personal, gradient: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)' },
@@ -29,7 +27,6 @@ const ReportsList = ({ reports, loading }) => {
         const labels = {
             verified: 'Verified',
             disputed: 'Disputed',
-            mixed: 'Mixed',
             not_applicable: 'Personal',
             pending: 'Pending',
         };
@@ -116,11 +113,7 @@ const ReportsList = ({ reports, loading }) => {
                 </Box>
             </Stack>
 
-            {loading ? (
-                <Box sx={{ flex: 1 }}>
-                    <SkeletonReportList items={4} />
-                </Box>
-            ) : reports.length > 0 ? (
+            {!loading && reports.length > 0 ? (
                 <Box
                     sx={{
                         flex: 1,
@@ -362,4 +355,4 @@ const ReportsList = ({ reports, loading }) => {
     );
 };
 
-export default ReportsList;
+export default FactCheckReportsList;

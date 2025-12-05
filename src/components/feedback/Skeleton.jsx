@@ -165,7 +165,6 @@ export const SkeletonAnalyticsDashboard = () => {
                     mb: { xs: 2, sm: 3 },
                 }}
             >
-                {/* ReportsList skeleton */}
                 <Box
                     sx={{
                         p: { xs: 2, sm: 3 },
@@ -182,7 +181,6 @@ export const SkeletonAnalyticsDashboard = () => {
                             <StaticSkeleton variant="text" width="30%" height={18} />
                         </Box>
                     </Stack>
-                    <SkeletonReportList items={4} />
                 </Box>
 
                 {/* TopContent skeleton */}
@@ -231,34 +229,6 @@ export const SkeletonAnalyticsDashboard = () => {
                 </Box>
             </Box>
         </Box>
-    );
-};
-
-export const SkeletonReportList = ({ items = 4 }) => {
-    return (
-        <Stack spacing={{ xs: 1.25, sm: 2 }} sx={{ width: '100%' }}>
-            {Array.from({ length: items }, (_, index) => index).map((index) => (
-                <Box
-                    key={`report-skeleton-${index}`}
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: { xs: 1.5, sm: 2 },
-                        p: { xs: 1.5, sm: 2 },
-                        borderRadius: 2,
-                        border: (theme) => `1px solid ${theme.palette.divider}`,
-                        bgcolor: 'background.paper',
-                    }}
-                >
-                    <StaticSkeleton variant="circular" width={{ xs: 40, sm: 48 }} height={{ xs: 40, sm: 48 }} />
-                    <Stack spacing={0.75} sx={{ flex: 1 }}>
-                        <StaticSkeleton variant="text" width="30%" height={18} />
-                        <StaticSkeleton variant="text" width="85%" height={18} />
-                    </Stack>
-                    <StaticSkeleton variant="rectangular" width={{ xs: 60, sm: 90 }} height={{ xs: 18, sm: 24 }} sx={{ borderRadius: '999px' }} />
-                </Box>
-            ))}
-        </Stack>
     );
 };
 
@@ -1090,55 +1060,6 @@ export const SkeletonProfile = () => {
                     </Box>
                 ))}
             </Box>
-        </Box>
-    );
-};
-
-
-// ============================================================================
-// CREATE POST SKELETON - Matches CreatePost/CreateReel layout
-// ============================================================================
-export const SkeletonCreateContent = () => {
-    return (
-        <Box sx={{ maxWidth: 700, mx: 'auto', p: { xs: 2, sm: 3, md: 4 } }}>
-            {/* Header */}
-            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
-                <MuiSkeleton variant="text" width={150} height={36} />
-                <MuiSkeleton variant="rounded" width={100} height={40} sx={{ borderRadius: 2 }} />
-            </Stack>
-
-            {/* Upload Area */}
-            <Box
-                sx={{
-                    p: 4,
-                    borderRadius: 4,
-                    border: 2,
-                    borderStyle: 'dashed',
-                    borderColor: 'divider',
-                    mb: 3,
-                    textAlign: 'center',
-                }}
-            >
-                <MuiSkeleton variant="circular" width={64} height={64} sx={{ mx: 'auto', mb: 2 }} />
-                <MuiSkeleton variant="text" width="60%" height={24} sx={{ mx: 'auto' }} />
-                <MuiSkeleton variant="text" width="40%" height={18} sx={{ mx: 'auto' }} />
-            </Box>
-
-            {/* Caption Input */}
-            <Box sx={{ mb: 3 }}>
-                <MuiSkeleton variant="text" width={80} height={20} sx={{ mb: 1 }} />
-                <MuiSkeleton variant="rounded" height={120} sx={{ borderRadius: 2 }} />
-            </Box>
-
-            {/* Options */}
-            <Stack spacing={2}>
-                {[1, 2].map((i) => (
-                    <Stack key={i} direction="row" alignItems="center" justifyContent="space-between">
-                        <MuiSkeleton variant="text" width={120} height={20} />
-                        <MuiSkeleton variant="rounded" width={50} height={28} sx={{ borderRadius: 99 }} />
-                    </Stack>
-                ))}
-            </Stack>
         </Box>
     );
 };

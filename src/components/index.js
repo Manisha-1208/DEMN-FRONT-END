@@ -31,7 +31,6 @@ export {
   SkeletonExplore,
   SkeletonProfile,
   SkeletonReels,
-  SkeletonReportList,
 } from './feedback';
 
 // ==================== STANDALONE COMPONENTS ====================

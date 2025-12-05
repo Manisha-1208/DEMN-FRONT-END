@@ -13,7 +13,7 @@ import OverviewCards from './components/OverviewCards';
 // Components - Lazy loaded (chart-heavy)
 const EngagementChart = lazy(() => import('./components/EngagementChart'));
 const VerificationPieChart = lazy(() => import('./components/VerificationPieChart'));
-const ReportsList = lazy(() => import('./components/ReportsList'));
+const FactCheckReportsList = lazy(() => import('./components/FactCheckReportsList'));
 const TopContent = lazy(() => import('./components/TopContent'));
 const PlatformStats = lazy(() => import('./components/PlatformStats'));
 
@@ -209,7 +209,7 @@ const Analytics = () => {
                 >
                     <Box sx={{ width: '100%', minWidth: 0 }}>
                         <Suspense fallback={<ChartSkeleton />}>
-                            <ReportsList reports={myReports} loading={reportsLoading} />
+                            <FactCheckReportsList reports={myReports} loading={reportsLoading} />
                         </Suspense>
                     </Box>
 
