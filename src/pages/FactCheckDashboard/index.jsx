@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, memo, lazy, Suspense, useRef, useMemo
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNotifications } from '../../context/NotificationContext';
-import { Box, useTheme, alpha, Container, Stack, Typography, CircularProgress } from '@mui/material';
+import { Box, useTheme, alpha, Container } from '@mui/material';
+import { SkeletonFactCheckDashboard } from '../../components/feedback';
 import { factCheckAPI, postsAPI, reelsAPI } from '../../services/api';
 import ReportHeader from './components/ReportHeader';
 import ContentPreview from './components/ContentPreview';
@@ -215,24 +216,22 @@ const FactCheckDashboard = () => {
                 sx={{
                     width: '100%',
                     minHeight: '100vh',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
                     background: isDark
                         ? alpha(theme.palette.background.default, 0.9)
                         : alpha(theme.palette.grey[50], 0.9),
-                    px: 2,
                 }}
             >
-                <Stack spacing={2} alignItems="center" textAlign="center">
-                    <CircularProgress size={48} thickness={4} />
-                    <Typography variant="h6" fontWeight={700}>
-                        Preparing your fact-check report…
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Thanks for your patience while we fetch the latest AI analysis.
-                    </Typography>
-                </Stack>
+                <Container
+                    maxWidth="lg"
+                    sx={{
+                        width: '100%',
+                        boxSizing: 'border-box',
+                        padding: { xs: 2, sm: 3, md: 4 },
+                        paddingTop: { xs: 2, sm: 3, md: 4 },
+                    }}
+                >
+                    <SkeletonFactCheckDashboard />
+                </Container>
             </Box>
         );
     }
