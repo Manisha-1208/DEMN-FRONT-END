@@ -26,13 +26,12 @@ export {
   EmptyState,
   ProcessingTracker,
   ErrorBoundary,
-  SkeletonAnalyticsDashboard,
-  SkeletonReportList,
-  SkeletonFactCheckDashboard,
+  SkeletonPostCard,
   SkeletonFeed,
   SkeletonExplore,
   SkeletonProfile,
-  SkeletonText,
+  SkeletonReels,
+  SkeletonReportList,
 } from './feedback';
 
 // ==================== STANDALONE COMPONENTS ====================

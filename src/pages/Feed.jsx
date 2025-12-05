@@ -16,7 +16,7 @@ import {
   useTheme,
   useMediaQuery,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
+
 import RefreshIcon from '@mui/icons-material/Refresh';
 import ExploreIcon from '@mui/icons-material/Explore';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
@@ -30,14 +30,7 @@ import useLocalStorage from '../hooks/useLocalStorage';
 import PostCard from '../components/PostCard';
 import { SkeletonFeed, EmptyState } from '../components/feedback';
 import AIConsentModal from '../components/AIConsentModal';
-import {
-  MobileBottomSheet,
-  BottomSheetOption,
-  BottomSheetOptionText,
-  BottomSheetOptionSubtext,
-  mobileFeedCreateStyles,
-  feedCreateSheetConfig,
-} from '../components/mobile';
+
 
 // Animation variants - Reduced for mobile performance
 const containerVariants = {
@@ -93,14 +86,7 @@ const Feed = () => {
   const [showConsentModal, setShowConsentModal] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [showCreateSheet, setShowCreateSheet] = useState(false);
-  const [showCreateFab, setShowCreateFab] = useState(true);
-  const createFabVisibleRef = useRef(true);
-  const lastScrollYRef = useRef(0);
 
-  useEffect(() => {
-    createFabVisibleRef.current = showCreateFab;
-  }, [showCreateFab]);
 
   // Use infinite content hook
   const {
@@ -124,35 +110,32 @@ const Feed = () => {
     document.title = 'Feed';
   }, []);
 
-  // Scroll to top button visibility
+  // Scroll to top button visibility - throttled for performance
   useEffect(() => {
+    let rafId = null;
+    let lastKnownScrollPosition = 0;
+    let ticking = false;
+
     const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 500);
+      lastKnownScrollPosition = window.scrollY;
 
-      const currentY = window.scrollY;
-      const delta = currentY - lastScrollYRef.current;
-      lastScrollYRef.current = currentY;
-
-      const nearTop = currentY <= 160;
-
-      if (nearTop) {
-        if (!createFabVisibleRef.current) {
-          setShowCreateFab(true);
-        }
-        return;
-      }
-
-      if (delta > 4 && createFabVisibleRef.current) {
-        // scrolling down
-        setShowCreateFab(false);
-      } else if (delta < -4 && !createFabVisibleRef.current) {
-        // scrolling up
-        setShowCreateFab(true);
+      if (!ticking) {
+        rafId = requestAnimationFrame(() => {
+          // Only update state if crossing threshold to prevent unnecessary re-renders
+          const shouldShow = lastKnownScrollPosition > 500;
+          setShowScrollTop(prev => prev !== shouldShow ? shouldShow : prev);
+          ticking = false;
+        });
+        ticking = true;
       }
     };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
     };
   }, []);
 
@@ -181,10 +164,7 @@ const Feed = () => {
     showSnackbar('Thank you! You can now enjoy all AI-powered features.', 'success');
   };
 
-  const handleCreateNavigation = useCallback((path) => {
-    setShowCreateSheet(false);
-    navigate(path);
-  }, [navigate]);
+
 
   const handlePostUpdate = useCallback(() => {
     // Use invalidateQueries to force a refetch even if data is considered "fresh"
@@ -562,7 +542,7 @@ const Feed = () => {
                 gap: { xs: 0, sm: 1.5 },
               }}
             >
-              {feedItems.map((item) => (
+              {feedItems.map((item, index) => (
                 <MotionBox
                   key={`${item.type}-${item.id}`}
                   variants={itemVariants}
@@ -573,6 +553,7 @@ const Feed = () => {
                     item={item}
                     type={item.type}
                     onUpdate={handlePostUpdate}
+                    priority={index < 2}
                   />
                 </MotionBox>
               ))}
@@ -693,15 +674,15 @@ const Feed = () => {
             <MotionBox
               variants={profileVariants}
               sx={{
-                bgcolor: (theme) => alpha(theme.palette.background.paper, 0.8),
+                bgcolor: 'transparent',
                 // Glassmorphism blur - only on desktop for performance
-                backdropFilter: { xs: 'none', md: 'blur(20px)' },
-                WebkitBackdropFilter: { xs: 'none', md: 'blur(20px)' },
-                border: (theme) => `1px solid ${alpha(theme.palette.divider, 0.2)}`,
+                // backdropFilter: { xs: 'none', md: 'blur(20px)' },
+                // WebkitBackdropFilter: { xs: 'none', md: 'blur(20px)' },
+                border: 'none',
                 borderRadius: 3,
-                boxShadow: (theme) => `0 8px 32px ${alpha(theme.palette.common.black, 0.08)}`,
-                p: 2.5,
-                overflow: 'hidden',
+                boxShadow: 'none',
+                p: 0, // Remove padding to align with content
+                overflow: 'visible',
                 position: 'relative',
               }}
             >
@@ -873,10 +854,10 @@ const Feed = () => {
               variants={profileVariants}
               sx={{
                 mt: 2,
-                p: 2,
+                p: 0, // Remove padding
                 borderRadius: 2,
-                bgcolor: (theme) => alpha(theme.palette.primary.main, 0.04),
-                border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
+                bgcolor: 'transparent',
+                border: 'none',
               }}
             >
               <Typography
@@ -975,9 +956,9 @@ const Feed = () => {
           position: 'fixed',
           bottom: {
             // Floating pill nav: 2px offset + ~56px height + 8px gap
-            xs: `calc(68px + env(safe-area-inset-bottom))`,
-            sm: `calc(76px + env(safe-area-inset-bottom))`,
-            lg: 32,
+            xs: `calc(84px + env(safe-area-inset-bottom))`,
+            sm: `calc(92px + env(safe-area-inset-bottom))`,
+            md: 32,
           },
           right: {
             xs: `calc(12px + env(safe-area-inset-right))`,
@@ -1012,57 +993,8 @@ const Feed = () => {
           </Fab>
         </Zoom>
 
-        {/* Create New Content - Mobile Only */}
-        <Zoom in={isMobile && showCreateFab}>
-          <Fab
-            color="primary"
-            onClick={() => setShowCreateSheet(true)}
-            sx={{
-              background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-              boxShadow: (theme) => `0 4px 20px ${alpha(theme.palette.primary.main, 0.4)}`,
-              '&:hover': {
-                boxShadow: (theme) => `0 6px 24px ${alpha(theme.palette.primary.main, 0.5)}`,
-              },
-            }}
-          >
-            <AddIcon />
-          </Fab>
-        </Zoom>
+
       </Box>
-
-      <MobileBottomSheet
-        open={showCreateSheet}
-        onClose={() => setShowCreateSheet(false)}
-        title={feedCreateSheetConfig.title}
-        showDragHandle={feedCreateSheetConfig.showDragHandle}
-        showHeader={feedCreateSheetConfig.showHeader}
-        fullHeight={feedCreateSheetConfig.fullHeight}
-        paperSx={feedCreateSheetConfig.paperSx}
-      >
-        <Box sx={mobileFeedCreateStyles.container}>
-          <BottomSheetOption
-            onClick={() => handleCreateNavigation('/create/post')}
-            sx={mobileFeedCreateStyles.option}
-          >
-            <AutoAwesomeIcon color="primary" sx={mobileFeedCreateStyles.optionIcon} />
-            <Box sx={mobileFeedCreateStyles.optionTextContainer}>
-              <BottomSheetOptionText sx={mobileFeedCreateStyles.optionText}>Post</BottomSheetOptionText>
-              <BottomSheetOptionSubtext sx={mobileFeedCreateStyles.optionSubtext}>Share an image with a caption.</BottomSheetOptionSubtext>
-            </Box>
-          </BottomSheetOption>
-
-          <BottomSheetOption
-            onClick={() => handleCreateNavigation('/create/reel')}
-            sx={mobileFeedCreateStyles.option}
-          >
-            <VideoLibraryIcon color="secondary" sx={mobileFeedCreateStyles.optionIcon} />
-            <Box sx={mobileFeedCreateStyles.optionTextContainer}>
-              <BottomSheetOptionText sx={mobileFeedCreateStyles.optionText}>Reel</BottomSheetOptionText>
-              <BottomSheetOptionSubtext sx={mobileFeedCreateStyles.optionSubtext}>Upload vertical video content.</BottomSheetOptionSubtext>
-            </Box>
-          </BottomSheetOption>
-        </Box>
-      </MobileBottomSheet>
     </>
   );
 };

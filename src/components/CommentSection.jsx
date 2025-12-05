@@ -591,10 +591,10 @@ const CommentSection = ({ contentId, type, initialCommentsCount = 0 }) => {
                       {(() => {
                         // ─── TIMEZONE CONVERSION ─── Parse UTC timestamp and convert to user's local timezone
                         if (!comment.created_at) return 'N/A';
-                        const normalizedTimestamp = comment.created_at.endsWith('Z') 
-                          ? comment.created_at 
-                          : comment.created_at.includes('T') 
-                            ? `${comment.created_at}Z` 
+                        const normalizedTimestamp = comment.created_at.endsWith('Z')
+                          ? comment.created_at
+                          : comment.created_at.includes('T')
+                            ? `${comment.created_at}Z`
                             : comment.created_at;
                         const date = new Date(normalizedTimestamp);
                         if (isNaN(date.getTime())) return 'N/A';
@@ -639,7 +639,7 @@ const CommentSection = ({ contentId, type, initialCommentsCount = 0 }) => {
         <Box
           component="form"
           onSubmit={handleSubmit}
-          sx={{ ...styles.inputForm, borderTop: (theme) => `1px solid ${theme.palette.divider}`, bgcolor: 'background.paper', flexShrink: 0 }}
+          sx={{ ...styles.inputForm, borderTop: (theme) => `1px solid ${theme.palette.divider}`, bgcolor: 'background.default', flexShrink: 0 }}
         >
           {/* AI Suggestions */}
           {!commentText && (loadingSuggestions || suggestions.length > 0) && (

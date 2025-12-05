@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, memo, lazy, Suspense } from 'react';
 import { Box, Alert, AlertTitle, Button, Container, Skeleton } from '@mui/material';
+import { SkeletonAnalyticsDashboard } from '../../components/feedback';
 import { Error as ErrorIcon } from '@mui/icons-material';
 import { analyticsAPI, factCheckAPI } from '../../services/api';
 import { useNotifications } from '../../context/NotificationContext';
-import { SkeletonAnalyticsDashboard } from '../../components/feedback';
 
 // Components - Eagerly loaded (lightweight)
 import AnalyticsHeader from './components/AnalyticsHeader';
@@ -20,6 +20,7 @@ const PlatformStats = lazy(() => import('./components/PlatformStats'));
 // Chart fallback skeleton
 const ChartSkeleton = () => (
     <Skeleton
+        animation={false}
         variant="rounded"
         width="100%"
         height={400}
@@ -102,9 +103,9 @@ const Analytics = () => {
                     paddingY: { xs: 2, sm: 3, md: 4 },
                 }}
             >
-                <Container maxWidth="xl" disableGutters>
-                    <SkeletonAnalyticsDashboard />
-                </Container>
+        <Container maxWidth="xl" disableGutters>
+          <SkeletonAnalyticsDashboard />
+        </Container>
             </Box>
         );
     }

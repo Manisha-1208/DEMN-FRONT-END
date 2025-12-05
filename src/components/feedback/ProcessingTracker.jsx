@@ -1,4 +1,4 @@
-import React, { useState, forwardRef } from 'react';
+import React, { useState, forwardRef, useMemo } from 'react';
 import { Box, Typography, LinearProgress, alpha, IconButton, Collapse, Chip, useMediaQuery, useTheme, Slide } from '@mui/material';
 import Snackbar from '@mui/material/Snackbar';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -38,15 +38,30 @@ export function ProcessingTracker() {
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
 
-    // Only show processing notifications
-    const processingNotifications = notifications.filter(n => n.type === 'processing');
+    // Hide on mobile - using bottom nav animations instead
+    if (isMobile) return null;
+
+    // Memoize processing notifications filter to prevent recalculation
+    const processingNotifications = useMemo(
+        () => notifications.filter(n => n.type === 'processing'),
+        [notifications]
+    );
 
     if (processingNotifications.length === 0) return null;
 
-    const hasMultiple = processingNotifications.length > 1;
-    const anchorOrigin = isMobile
-        ? { vertical: 'top', horizontal: 'center' }
-        : { vertical: 'top', horizontal: 'right' };
+    // Memoize computed values
+    const hasMultiple = useMemo(
+        () => processingNotifications.length > 1,
+        [processingNotifications.length]
+    );
+
+    const anchorOrigin = useMemo(
+        () => isMobile
+            ? { vertical: 'top', horizontal: 'center' }
+            : { vertical: 'top', horizontal: 'right' },
+        [isMobile]
+    );
+
     const safeTopOffset = 'calc(var(--app-mobile-top-offset, 64px) + 12px)';
     const transitionProps = isMobile ? { timeout: { enter: 240, exit: 180 } } : undefined;
 

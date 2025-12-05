@@ -15,7 +15,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'r
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { NotificationProvider } from './context/NotificationContext';
-import { Box, Container } from '@mui/material';
+import { Box } from '@mui/material';
 
 // Eagerly loaded pages (needed immediately)
 import Login from './pages/Login';
@@ -41,8 +41,8 @@ import {
   LoadingScreen,
   SkeletonFeed,
   SkeletonExplore,
-  SkeletonReels,
   SkeletonProfile,
+  SkeletonReels,
   SkeletonAnalyticsDashboard,
   SkeletonFactCheckDashboard,
   SkeletonCreateContent,
@@ -70,19 +70,6 @@ const PublicRoute = ({ children }) => {
 
   return !isAuthenticated ? children : <Navigate to="/feed" />;
 };
-
-// Skeleton wrapper with proper container styling
-const PageSkeleton = ({ children }) => (
-  <Box
-    sx={{
-      minHeight: '100vh',
-      bgcolor: 'background.default',
-      pt: { xs: 0, sm: 0 },
-    }}
-  >
-    {children}
-  </Box>
-);
 
 const ContentWrapper = ({ children, hasNavbar, hasBottomNav }) => (
   <Box
@@ -152,12 +139,12 @@ function AppRoutes() {
             </Suspense>
           } />
 
-          {/* Protected Routes with Route-Specific Skeletons */}
+          {/* Protected Routes with Pixel-Perfect Skeletons */}
           <Route
             path="/feed"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<PageSkeleton><SkeletonFeed /></PageSkeleton>}>
+                <Suspense fallback={<SkeletonFeed />}>
                   <Feed />
                 </Suspense>
               </ProtectedRoute>
@@ -167,7 +154,7 @@ function AppRoutes() {
             path="/explore"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<PageSkeleton><SkeletonExplore /></PageSkeleton>}>
+                <Suspense fallback={<SkeletonExplore />}>
                   <Explore />
                 </Suspense>
               </ProtectedRoute>
@@ -187,7 +174,7 @@ function AppRoutes() {
             path="/create/post"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<PageSkeleton><SkeletonCreateContent /></PageSkeleton>}>
+                <Suspense fallback={<SkeletonCreateContent />}>
                   <CreatePost />
                 </Suspense>
               </ProtectedRoute>
@@ -197,7 +184,7 @@ function AppRoutes() {
             path="/create/reel"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<PageSkeleton><SkeletonCreateContent /></PageSkeleton>}>
+                <Suspense fallback={<SkeletonCreateContent />}>
                   <CreateReel />
                 </Suspense>
               </ProtectedRoute>
@@ -207,13 +194,7 @@ function AppRoutes() {
             path="/fact-check/:type/:id"
             element={
               <ProtectedRoute>
-                <Suspense fallback={
-                  <PageSkeleton>
-                    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3, md: 4 } }}>
-                      <SkeletonFactCheckDashboard />
-                    </Container>
-                  </PageSkeleton>
-                }>
+                <Suspense fallback={<SkeletonFactCheckDashboard />}>
                   <FactCheckDashboard />
                 </Suspense>
               </ProtectedRoute>
@@ -223,7 +204,7 @@ function AppRoutes() {
             path="/profile/:username"
             element={
               <ProtectedRoute>
-                <Suspense fallback={<PageSkeleton><SkeletonProfile /></PageSkeleton>}>
+                <Suspense fallback={<SkeletonProfile />}>
                   <Profile />
                 </Suspense>
               </ProtectedRoute>
@@ -233,13 +214,7 @@ function AppRoutes() {
             path="/analytics"
             element={
               <ProtectedRoute>
-                <Suspense fallback={
-                  <PageSkeleton>
-                    <Container maxWidth="xl" sx={{ px: { xs: 2, sm: 3, md: 4 }, py: { xs: 2, sm: 3, md: 4 } }}>
-                      <SkeletonAnalyticsDashboard />
-                    </Container>
-                  </PageSkeleton>
-                }>
+                <Suspense fallback={<SkeletonAnalyticsDashboard />}>
                   <Analytics />
                 </Suspense>
               </ProtectedRoute>
@@ -261,7 +236,6 @@ function App() {
             <AppRoutes />
 
             <ProcessingTracker />
-
             <InstallPWA />
           </NotificationProvider>
         </Router>

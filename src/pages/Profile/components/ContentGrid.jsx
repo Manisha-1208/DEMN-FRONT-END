@@ -1,5 +1,6 @@
+import { memo } from 'react';
 import PropTypes from 'prop-types';
-import { Box, Typography, alpha, useTheme, CircularProgress, Button } from '@mui/material';
+import { Box, Typography, alpha, useTheme, CircularProgress, Button, useMediaQuery } from '@mui/material';
 import { GridView as GridIcon, SearchOff as NoResultsIcon } from '@mui/icons-material';
 import PostCard from '../../../components/PostCard';
 import { motion } from 'framer-motion';
@@ -15,6 +16,7 @@ const ContentGrid = ({
   isLoadingMore = false,
 }) => {
   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   if (isLoading) {
     return (
@@ -107,7 +109,7 @@ const ContentGrid = ({
           px: { xs: 0, sm: 0 },
         }}
       >
-        {content.map((item) => {
+        {content.map((item, index) => {
           const itemType = item.content_type || (item.video_url ? 'reel' : 'post');
           return (
             <Box
@@ -119,7 +121,13 @@ const ContentGrid = ({
                 width: '100%',
               }}
             >
-              <PostCard item={item} type={itemType} onUpdate={onPostUpdate} />
+              <PostCard
+                item={item}
+                type={itemType}
+                onUpdate={onPostUpdate}
+                priority={index < 6}
+                viewMode={isMobile ? 'feed' : 'grid'}
+              />
             </Box>
           );
         })}
@@ -152,4 +160,4 @@ ContentGrid.propTypes = {
   isLoadingMore: PropTypes.bool,
 };
 
-export default ContentGrid;
+export default memo(ContentGrid);

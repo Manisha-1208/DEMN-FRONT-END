@@ -26,10 +26,13 @@ import {
   GridView as GridIcon,
   Explore as ExploreIcon,
   VerifiedUser as VerifiedIcon,
+  Favorite as FavoriteIcon,
+  Comment as CommentIcon,
 } from '@mui/icons-material';
-import { socialAPI, usersAPI } from '../services/api';
+import { socialAPI, usersAPI, BACKEND_URL } from '../services/api';
 import { useInfiniteContent } from '../hooks/useInfiniteContent';
 import PostCard from '../components/PostCard';
+import PostModal from '../components/PostCard/PostModal';
 import { SkeletonExplore, EmptyState } from '../components/feedback';
 
 // Animation variants - Disabled for mobile performance
@@ -67,6 +70,8 @@ const Explore = () => {
   const [userSearchResults, setUserSearchResults] = useState([]);
   const [isSearchingUsers, setIsSearchingUsers] = useState(false);
   const [userSearchError, setUserSearchError] = useState(null);
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [imageErrors, setImageErrors] = useState(new Set());
 
   // Memoized onUpdate callback
   const handlePostUpdate = useCallback(() => {
@@ -143,24 +148,35 @@ const Explore = () => {
     };
   }, [queryClient]);
 
-  // Filter content based on search query (for Content tab)
+  // Filter content based on search query (for Content tab) AND filter out items without media
   const filteredContent = useMemo(() => {
-    if (activeTab !== 0 || !searchQuery.trim()) {
-      return exploreItems;
+    let content = exploreItems;
+    
+    // First, filter out items without media (SDET approach)
+    content = content.filter((item) => {
+      const hasMedia = 
+        (item.type === 'post' && item.image_url) ||
+        (item.type === 'reel' && item.thumbnail_url);
+      return hasMedia;
+    });
+
+    // Then apply search filter if query exists
+    if (activeTab === 0 && searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      content = content.filter((item) => {
+        const username = item.author?.username?.toLowerCase() || '';
+        const fullName = item.author?.full_name?.toLowerCase() || '';
+        const caption = item.caption?.toLowerCase() || '';
+
+        return (
+          username.includes(query) ||
+          fullName.includes(query) ||
+          caption.includes(query)
+        );
+      });
     }
 
-    const query = searchQuery.toLowerCase();
-    return exploreItems.filter((item) => {
-      const username = item.author?.username?.toLowerCase() || '';
-      const fullName = item.author?.full_name?.toLowerCase() || '';
-      const caption = item.caption?.toLowerCase() || '';
-
-      return (
-        username.includes(query) ||
-        fullName.includes(query) ||
-        caption.includes(query)
-      );
-    });
+    return content;
   }, [searchQuery, exploreItems, activeTab]);
 
   const shouldShowInfiniteScroll = activeTab === 0 && !searchQuery && hasNextPage;
@@ -439,35 +455,170 @@ const Explore = () => {
                   onAction={() => refetch()}
                 />
               ) : (
-                /* Content Grid - Responsive */
+                /* Content Grid - Instagram-style Quilt Layout (3 columns on all breakpoints) */
                 <Box
                   sx={{
                     display: 'grid',
-                    gap: { xs: 0, sm: 2 },
-                    gridTemplateColumns: {
-                      xs: '1fr',
-                      sm: 'repeat(2, 1fr)',
-                      md: 'repeat(3, 1fr)',
-                      lg: 'repeat(4, 1fr)',
-                    },
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gap: { xs: 0.5, sm: 1, md: 1.5 },
+                    gridAutoFlow: 'dense',
                     maxWidth: 1400,
                     mx: 'auto',
                     px: { xs: 0, sm: 0 },
                   }}
                 >
-                  {filteredContent.map((item, index) => (
-                    <MotionBox
-                      key={`${item.type}-${item.id}`}
-                      variants={itemVariants}
-                      transition={{ delay: Math.min(index * 0.03, 0.2) }}
-                    >
-                      <PostCard
-                        item={item}
-                        type={item.type}
-                        onUpdate={handlePostUpdate}
-                      />
-                    </MotionBox>
-                  ))}
+                  {filteredContent.map((item, index) => {
+                    // Every 12th item (index 11, 23, 35, etc.) is a "Big Block"
+                    const isBigBlock = (index + 1) % 12 === 0;
+                    const itemKey = `${item.type}-${item.id}`;
+                    const hasImageError = imageErrors.has(itemKey);
+                    const imageUrl = item.type === 'post' 
+                      ? item.image_url 
+                      : item.thumbnail_url;
+                    
+                    // Handle image error
+                    const handleImageError = () => {
+                      setImageErrors((prev) => new Set([...prev, itemKey]));
+                    };
+                    
+                    return (
+                      <MotionBox
+                        key={itemKey}
+                        variants={itemVariants}
+                        transition={{ delay: Math.min(index * 0.03, 0.2) }}
+                        sx={{
+                          gridColumn: isBigBlock ? 'span 2' : 'span 1',
+                          gridRow: isBigBlock ? 'span 2' : 'span 1',
+                          position: 'relative',
+                          overflow: 'hidden',
+                          // STRICT GEOMETRY: Force 1:1 aspect ratio on container
+                          aspectRatio: '1 / 1',
+                          // Remove minHeight - aspectRatio handles sizing
+                          width: '100%',
+                          cursor: 'pointer',
+                          '@media (hover: hover) and (pointer: fine)': {
+                            '&:hover': {
+                              '& .explore-image-overlay': {
+                                opacity: 1,
+                              },
+                              '& .explore-image': {
+                                transform: 'scale(1.05)',
+                              },
+                            },
+                          },
+                        }}
+                        onClick={() => {
+                          // Fix: Use PostModal instead of navigation
+                          console.log('Clicked post:', item.id, item.type);
+                          setSelectedPost(item);
+                        }}
+                      >
+                        {/* Image Container - STRICT OVERFLOW CONTROL */}
+                        <Box
+                          sx={{
+                            width: '100%',
+                            height: '100%',
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {!hasImageError && imageUrl ? (
+                            <Box
+                              component="img"
+                              className="explore-image"
+                              src={`${BACKEND_URL}${imageUrl}`}
+                              alt={item.caption || `${item.type} image`}
+                              loading={index < 6 ? 'eager' : 'lazy'}
+                              onError={handleImageError}
+                              sx={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                objectPosition: 'center',
+                                display: 'block',
+                                transition: 'transform 0.3s ease-out',
+                              }}
+                            />
+                          ) : (
+                            // Placeholder for broken/missing images
+                            <Box
+                              sx={{
+                                width: '100%',
+                                height: '100%',
+                                bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 1,
+                                p: 2,
+                              }}
+                            >
+                              <Box
+                                sx={{
+                                  width: 48,
+                                  height: 48,
+                                  borderRadius: '50%',
+                                  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.2),
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                }}
+                              >
+                                <GridIcon sx={{ fontSize: 24, color: 'primary.main' }} />
+                              </Box>
+                              <Typography 
+                                variant="caption" 
+                                color="text.secondary"
+                                sx={{ textAlign: 'center', fontSize: '0.7rem' }}
+                              >
+                                {item.type === 'reel' ? 'Reel' : 'Post'}
+                              </Typography>
+                            </Box>
+                          )}
+                          
+                          {/* Hover Overlay with Stats */}
+                          <Box
+                            className="explore-image-overlay"
+                            sx={{
+                              position: 'absolute',
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              bgcolor: (theme) => alpha(theme.palette.common.black, 0.4),
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: 3,
+                              opacity: 0,
+                              transition: 'opacity 0.2s ease-out',
+                            }}
+                          >
+                            <Stack direction="row" spacing={3} alignItems="center">
+                              <Stack direction="row" spacing={0.5} alignItems="center">
+                                <FavoriteIcon sx={{ color: 'white', fontSize: 20 }} />
+                                <Typography variant="body2" sx={{ color: 'white', fontWeight: 600 }}>
+                                  {item.likes_count || 0}
+                                </Typography>
+                              </Stack>
+                              <Stack direction="row" spacing={0.5} alignItems="center">
+                                <CommentIcon sx={{ color: 'white', fontSize: 20 }} />
+                                <Typography variant="body2" sx={{ color: 'white', fontWeight: 600 }}>
+                                  {item.comments_count || 0}
+                                </Typography>
+                              </Stack>
+                            </Stack>
+                          </Box>
+                        </Box>
+                      </MotionBox>
+                    );
+                  })}
                 </Box>
               )}
 
@@ -717,6 +868,16 @@ const Explore = () => {
           )}
         </AnimatePresence>
       </Box>
+
+      {/* Post Modal for viewing clicked posts */}
+      {selectedPost && (
+        <PostModal
+          isOpen={!!selectedPost}
+          onClose={() => setSelectedPost(null)}
+          item={selectedPost}
+          isPost={selectedPost.type === 'post'}
+        />
+      )}
     </Box>
   );
 };

@@ -60,6 +60,10 @@ const Reels = () => {
     const swipeVelocity = useRef(0);
     const setNavbarVisibility = useImmersiveNavToggle({ initialState: true });
 
+    // Throttle touch handling to prevent jittering
+    const touchHandlingRafId = useRef(null);
+    const pendingSwipeDirection = useRef(null);
+
     // Fetch reels using React Query
     const {
         data,
@@ -112,6 +116,11 @@ const Reels = () => {
             body.style.overflow = previousBodyOverflow;
             body.style.overscrollBehavior = previousBodyOverscroll;
             html.style.overscrollBehavior = previousHtmlOverscroll;
+
+            // Cleanup RAF on unmount
+            if (touchHandlingRafId.current !== null) {
+                cancelAnimationFrame(touchHandlingRafId.current);
+            }
         };
     }, []);
 
@@ -159,20 +168,36 @@ const Reels = () => {
         const threshold = velocity > 0.5 ? 30 : 50;
 
         if (Math.abs(diff) > threshold) {
-            if (diff > 0) {
-                setSwipeDirection('up');
-                handleNextReel();
-            } else {
-                setSwipeDirection('down');
-                handlePrevReel();
+            // Throttle swipe handling using RAF to prevent jittering
+            if (touchHandlingRafId.current !== null) {
+                return; // Already processing a swipe
             }
-            // Reset direction after animation
-            setTimeout(() => setSwipeDirection(null), 300);
 
-            // Haptic feedback if available
-            if (navigator.vibrate) {
-                navigator.vibrate(10);
-            }
+            const direction = diff > 0 ? 'up' : 'down';
+            pendingSwipeDirection.current = direction;
+
+            touchHandlingRafId.current = requestAnimationFrame(() => {
+                touchHandlingRafId.current = null;
+
+                // Batch state updates
+                setSwipeDirection(pendingSwipeDirection.current);
+
+                if (pendingSwipeDirection.current === 'up') {
+                    handleNextReel();
+                } else {
+                    handlePrevReel();
+                }
+
+                // Reset direction after animation
+                setTimeout(() => setSwipeDirection(null), 300);
+
+                // Haptic feedback if available
+                if (navigator.vibrate) {
+                    navigator.vibrate(10);
+                }
+
+                pendingSwipeDirection.current = null;
+            });
         }
     };
 
@@ -472,6 +497,7 @@ const Reels = () => {
                             right: 0,
                             bottom: 0,
                             zIndex: 2,
+                            willChange: 'transform, opacity', // GPU acceleration for smooth animations
                         }}
                     >
                         <ReelCard

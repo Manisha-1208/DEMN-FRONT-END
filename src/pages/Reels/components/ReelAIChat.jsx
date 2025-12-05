@@ -35,34 +35,24 @@ import DEMNIcon from './DEMNIcon';
 const MotionBox = motion.create(Box);
 const MotionPaper = motion.create(Paper);
 
-// Neutral color scheme
-const COLORS = {
-    bg: '#121212',
-    bgSecondary: '#1e1e1e',
-    bgTertiary: '#2a2a2a',
-    border: '#333',
-    text: '#e0e0e0',
-    textSecondary: '#888',
-    accent: '#00E7FF',
-    userBubble: '#404040',
-    aiBubble: '#1e1e1e',
+// Simple AI Avatar
+const AIAvatar = () => {
+    const theme = useTheme();
+    return (
+        <Avatar
+            sx={{
+                width: 32,
+                height: 32,
+                bgcolor: theme.palette.action.hover,
+            }}
+        >
+            <DEMNIcon size={18} />
+        </Avatar>
+    );
 };
 
-// Simple AI Avatar
-const AIAvatar = () => (
-    <Avatar
-        sx={{
-            width: 32,
-            height: 32,
-            bgcolor: COLORS.bgTertiary,
-        }}
-    >
-        <DEMNIcon size={18} />
-    </Avatar>
-);
-
 // Markdown styles for chat messages
-const markdownComponents = {
+const MarkdownComponents = ({ theme }) => ({
     p: ({ children }) => (
         <Typography
             component="p"
@@ -77,7 +67,7 @@ const markdownComponents = {
         </Typography>
     ),
     strong: ({ children }) => (
-        <Box component="strong" sx={{ fontWeight: 600, color: COLORS.text }}>
+        <Box component="strong" sx={{ fontWeight: 600, color: theme.palette.text.primary }}>
             {children}
         </Box>
     ),
@@ -106,8 +96,8 @@ const markdownComponents = {
             <Box
                 component="code"
                 sx={{
-                    bgcolor: alpha(COLORS.accent, 0.1),
-                    color: COLORS.accent,
+                    bgcolor: alpha(theme.palette.primary.main, 0.1),
+                    color: theme.palette.primary.main,
                     px: 0.5,
                     py: 0.25,
                     borderRadius: 0.5,
@@ -121,7 +111,7 @@ const markdownComponents = {
             <Box
                 component="pre"
                 sx={{
-                    bgcolor: '#000',
+                    bgcolor: theme.palette.background.default,
                     p: 1.5,
                     borderRadius: 1,
                     overflow: 'auto',
@@ -140,7 +130,7 @@ const markdownComponents = {
             target="_blank"
             rel="noopener noreferrer"
             sx={{
-                color: COLORS.accent,
+                color: theme.palette.primary.main,
                 textDecoration: 'underline',
                 '&:hover': { opacity: 0.8 },
             }}
@@ -148,159 +138,171 @@ const markdownComponents = {
             {children}
         </Box>
     ),
-};
+});
 
 // Chat message component with markdown support
-const ChatMessage = ({ message, isUser }) => (
-    <MotionBox
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.15 }}
-        sx={{
-            display: 'flex',
-            justifyContent: isUser ? 'flex-end' : 'flex-start',
-            mb: 2,
-        }}
-    >
-        <Box
+const ChatMessage = ({ message, isUser }) => {
+    const theme = useTheme();
+    return (
+        <MotionBox
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.15 }}
             sx={{
                 display: 'flex',
-                flexDirection: isUser ? 'row-reverse' : 'row',
-                alignItems: 'flex-start',
-                gap: 1,
-                maxWidth: '85%',
+                justifyContent: isUser ? 'flex-end' : 'flex-start',
+                mb: 2,
             }}
         >
-            {isUser ? (
-                <Avatar
-                    sx={{
-                        width: 32,
-                        height: 32,
-                        bgcolor: COLORS.userBubble,
-                        fontSize: '0.875rem',
-                    }}
-                >
-                    <PersonIcon sx={{ fontSize: 18 }} />
-                </Avatar>
-            ) : (
-                <AIAvatar />
-            )}
             <Box
                 sx={{
-                    bgcolor: isUser ? COLORS.userBubble : COLORS.aiBubble,
-                    color: COLORS.text,
-                    px: 1.5,
-                    py: 1,
-                    borderRadius: 2,
-                    borderTopRightRadius: isUser ? 4 : 16,
-                    borderTopLeftRadius: isUser ? 16 : 4,
-                    border: `1px solid ${COLORS.border}`,
+                    display: 'flex',
+                    flexDirection: isUser ? 'row-reverse' : 'row',
+                    alignItems: 'flex-start',
+                    gap: 1,
+                    maxWidth: '85%',
                 }}
             >
                 {isUser ? (
-                    <Typography
-                        variant="body2"
+                    <Avatar
                         sx={{
-                            lineHeight: 1.5,
-                            whiteSpace: 'pre-wrap',
-                            wordBreak: 'break-word',
+                            width: 32,
+                            height: 32,
+                            bgcolor: theme.palette.primary.dark,
                             fontSize: '0.875rem',
                         }}
                     >
-                        {message.content}
-                    </Typography>
+                        <PersonIcon sx={{ fontSize: 18 }} />
+                    </Avatar>
                 ) : (
-                    <Box sx={{ '& > *:first-of-type': { mt: 0 } }}>
-                        <ReactMarkdown components={markdownComponents}>
-                            {message.content}
-                        </ReactMarkdown>
-                    </Box>
+                    <AIAvatar />
                 )}
+                <Box
+                    sx={{
+                        bgcolor: isUser ? theme.palette.primary.dark : theme.palette.background.paper,
+                        color: isUser ? theme.palette.primary.contrastText : theme.palette.text.primary,
+                        px: 1.5,
+                        py: 1,
+                        borderRadius: 2,
+                        borderTopRightRadius: isUser ? 4 : 16,
+                        borderTopLeftRadius: isUser ? 16 : 4,
+                        border: `1px solid ${theme.palette.divider}`,
+                    }}
+                >
+                    {isUser ? (
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                lineHeight: 1.5,
+                                whiteSpace: 'pre-wrap',
+                                wordBreak: 'break-word',
+                                fontSize: '0.875rem',
+                            }}
+                        >
+                            {message.content}
+                        </Typography>
+                    ) : (
+                        <Box sx={{ '& > *:first-of-type': { mt: 0 } }}>
+                            <ReactMarkdown components={MarkdownComponents({ theme })}>
+                                {message.content}
+                            </ReactMarkdown>
+                        </Box>
+                    )}
+                </Box>
             </Box>
-        </Box>
-    </MotionBox>
-);
+        </MotionBox>
+    );
+};
 
 // Simple suggestion chip
-const SuggestionChip = ({ question, onClick }) => (
-    <Chip
-        label={question}
-        onClick={onClick}
-        size="small"
-        sx={{
-            bgcolor: COLORS.bgTertiary,
-            color: COLORS.text,
-            border: `1px solid ${COLORS.border}`,
-            fontSize: '0.75rem',
-            height: 28,
-            cursor: 'pointer',
-            '&:hover': {
-                bgcolor: COLORS.border,
-                borderColor: COLORS.textSecondary,
-            },
-        }}
-    />
-);
+const SuggestionChip = ({ question, onClick }) => {
+    const theme = useTheme();
+    return (
+        <Chip
+            label={question}
+            onClick={onClick}
+            size="small"
+            sx={{
+                bgcolor: theme.palette.action.hover,
+                color: theme.palette.text.primary,
+                border: `1px solid ${theme.palette.divider}`,
+                fontSize: '0.75rem',
+                height: 28,
+                cursor: 'pointer',
+                '&:hover': {
+                    bgcolor: theme.palette.divider,
+                    borderColor: theme.palette.text.secondary,
+                },
+            }}
+        />
+    );
+};
 
 // Loading skeleton
-const InsightsSkeleton = () => (
-    <Box sx={{ p: 2 }}>
-        <Skeleton variant="text" width="80%" height={20} sx={{ bgcolor: COLORS.bgTertiary }} />
-        <Skeleton variant="text" width="60%" height={20} sx={{ bgcolor: COLORS.bgTertiary, mt: 1 }} />
-        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>
-            <Skeleton variant="rounded" width={120} height={28} sx={{ bgcolor: COLORS.bgTertiary, borderRadius: 4 }} />
-            <Skeleton variant="rounded" width={140} height={28} sx={{ bgcolor: COLORS.bgTertiary, borderRadius: 4 }} />
+const InsightsSkeleton = () => {
+    const theme = useTheme();
+    return (
+        <Box sx={{ p: 2 }}>
+            <Skeleton variant="text" width="80%" height={20} sx={{ bgcolor: theme.palette.action.hover }} />
+            <Skeleton variant="text" width="60%" height={20} sx={{ bgcolor: theme.palette.action.hover, mt: 1 }} />
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 2 }}>
+                <Skeleton variant="rounded" width={120} height={28} sx={{ bgcolor: theme.palette.action.hover, borderRadius: 4 }} />
+                <Skeleton variant="rounded" width={140} height={28} sx={{ bgcolor: theme.palette.action.hover, borderRadius: 4 }} />
+            </Box>
         </Box>
-    </Box>
-);
+    );
+};
 
 // Simple typing indicator
-const TypingIndicator = () => (
-    <MotionBox
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            mb: 2,
-        }}
-    >
-        <AIAvatar />
-        <Box
+const TypingIndicator = () => {
+    const theme = useTheme();
+    return (
+        <MotionBox
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             sx={{
-                bgcolor: COLORS.aiBubble,
-                border: `1px solid ${COLORS.border}`,
-                px: 1.5,
-                py: 1,
-                borderRadius: 2,
-                borderTopLeftRadius: 4,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 0.5,
+                gap: 1,
+                mb: 2,
             }}
         >
-            {[0, 1, 2].map((i) => (
-                <MotionBox
-                    key={i}
-                    animate={{ opacity: [0.3, 1, 0.3] }}
-                    transition={{
-                        duration: 1,
-                        repeat: Infinity,
-                        delay: i * 0.2,
-                    }}
-                    sx={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: '50%',
-                        bgcolor: COLORS.textSecondary,
-                    }}
-                />
-            ))}
-        </Box>
-    </MotionBox>
-);
+            <AIAvatar />
+            <Box
+                sx={{
+                    bgcolor: theme.palette.background.paper,
+                    border: `1px solid ${theme.palette.divider}`,
+                    px: 1.5,
+                    py: 1,
+                    borderRadius: 2,
+                    borderTopLeftRadius: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                }}
+            >
+                {[0, 1, 2].map((i) => (
+                    <MotionBox
+                        key={i}
+                        animate={{ opacity: [0.3, 1, 0.3] }}
+                        transition={{
+                            duration: 1,
+                            repeat: Infinity,
+                            delay: i * 0.2,
+                        }}
+                        sx={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: '50%',
+                            bgcolor: theme.palette.text.secondary,
+                        }}
+                    />
+                ))}
+            </Box>
+        </MotionBox>
+    );
+};
 
 // Main Chat Panel Component - Neutral dark theme
 const ChatPanel = ({
@@ -308,6 +310,7 @@ const ChatPanel = ({
     onClose,
     isMobile,
 }) => {
+    const theme = useTheme();
     const [messages, setMessages] = useState([]);
     const [inputValue, setInputValue] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -410,7 +413,7 @@ const ChatPanel = ({
                 display: 'flex',
                 flexDirection: 'column',
                 height: '100%',
-                bgcolor: COLORS.bg,
+                bgcolor: theme.palette.background.default,
             }}
         >
             {/* Header */}
@@ -421,12 +424,12 @@ const ChatPanel = ({
                     justifyContent: 'space-between',
                     px: 2,
                     py: 1.5,
-                    bgcolor: COLORS.bgSecondary,
-                    borderBottom: `1px solid ${COLORS.border}`,
+                    bgcolor: theme.palette.background.paper,
+                    borderBottom: `1px solid ${theme.palette.divider}`,
                 }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Avatar sx={{ width: 36, height: 36, bgcolor: COLORS.bgTertiary }}>
+                    <Avatar sx={{ width: 36, height: 36, bgcolor: theme.palette.action.hover }}>
                         <DEMNIcon size={20} />
                     </Avatar>
                     <Box>
@@ -434,7 +437,7 @@ const ChatPanel = ({
                             variant="subtitle2"
                             sx={{
                                 fontWeight: 600,
-                                color: COLORS.text,
+                                color: theme.palette.text.primary,
                             }}
                         >
                             Ask D.E.M.N
@@ -442,7 +445,7 @@ const ChatPanel = ({
                         <Typography
                             variant="caption"
                             sx={{
-                                color: COLORS.textSecondary,
+                                color: theme.palette.text.secondary,
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: 0.5,
@@ -466,7 +469,7 @@ const ChatPanel = ({
                         <IconButton
                             size="small"
                             onClick={handleReset}
-                            sx={{ color: COLORS.textSecondary, '&:hover': { color: COLORS.text } }}
+                            sx={{ color: theme.palette.text.secondary, '&:hover': { color: theme.palette.text.primary } }}
                         >
                             <RefreshIcon fontSize="small" />
                         </IconButton>
@@ -474,7 +477,7 @@ const ChatPanel = ({
                     <IconButton
                         size="small"
                         onClick={onClose}
-                        sx={{ color: COLORS.textSecondary, '&:hover': { color: COLORS.text } }}
+                        sx={{ color: theme.palette.text.secondary, '&:hover': { color: theme.palette.text.primary } }}
                     >
                         {isMobile ? <CollapseIcon /> : <CloseIcon fontSize="small" />}
                     </IconButton>
@@ -490,7 +493,7 @@ const ChatPanel = ({
                     py: 2,
                     '&::-webkit-scrollbar': { width: 4 },
                     '&::-webkit-scrollbar-thumb': {
-                        bgcolor: COLORS.border,
+                        bgcolor: theme.palette.divider,
                         borderRadius: 2,
                     },
                 }}
@@ -506,17 +509,17 @@ const ChatPanel = ({
                                 sx={{
                                     mb: 2.5,
                                     p: 2,
-                                    bgcolor: COLORS.bgSecondary,
+                                    bgcolor: theme.palette.background.paper,
                                     borderRadius: 2,
-                                    borderLeft: `3px solid ${COLORS.textSecondary}`,
-                                    border: `1px solid ${COLORS.border}`,
+                                    borderLeft: `3px solid ${theme.palette.text.secondary}`,
+                                    border: `1px solid ${theme.palette.divider}`,
                                     borderLeftWidth: 3,
-                                    borderLeftColor: COLORS.textSecondary,
+                                    borderLeftColor: theme.palette.text.secondary,
                                 }}
                             >
                                 <Typography
                                     variant="body2"
-                                    sx={{ color: COLORS.text, lineHeight: 1.5 }}
+                                    sx={{ color: theme.palette.text.primary, lineHeight: 1.5 }}
                                 >
                                     {insights.summary}
                                 </Typography>
@@ -529,7 +532,7 @@ const ChatPanel = ({
                                 <Typography
                                     variant="caption"
                                     sx={{
-                                        color: COLORS.textSecondary,
+                                        color: theme.palette.text.secondary,
                                         fontWeight: 600,
                                         mb: 1,
                                         display: 'block',
@@ -577,13 +580,13 @@ const ChatPanel = ({
                             textAlign: 'center',
                             py: 1,
                             px: 2,
-                            bgcolor: alpha('#ef4444', 0.1),
-                            border: `1px solid ${alpha('#ef4444', 0.3)}`,
+                            bgcolor: alpha(theme.palette.error.main, 0.1),
+                            border: `1px solid ${alpha(theme.palette.error.main, 0.3)}`,
                             borderRadius: 1,
                             mb: 2,
                         }}
                     >
-                        <Typography variant="caption" sx={{ color: '#ef4444' }}>
+                        <Typography variant="caption" sx={{ color: theme.palette.error.main }}>
                             {error}
                         </Typography>
                     </Box>
@@ -597,8 +600,8 @@ const ChatPanel = ({
                 sx={{
                     p: 1.5,
                     px: isMobile ? 'max(1.5rem, calc(1.5rem + env(safe-area-inset-left)))' : 1.5,
-                    borderTop: `1px solid ${COLORS.border}`,
-                    bgcolor: COLORS.bgSecondary,
+                    borderTop: `1px solid ${theme.palette.divider}`,
+                    bgcolor: theme.palette.background.paper,
                 }}
             >
                 <Box
@@ -606,11 +609,11 @@ const ChatPanel = ({
                         display: 'flex',
                         alignItems: 'flex-end',
                         gap: 1,
-                        bgcolor: COLORS.bg,
+                        bgcolor: theme.palette.background.default,
                         borderRadius: 2,
-                        border: `1px solid ${COLORS.border}`,
+                        border: `1px solid ${theme.palette.divider}`,
                         '&:focus-within': {
-                            borderColor: COLORS.textSecondary,
+                            borderColor: theme.palette.text.secondary,
                         },
                     }}
                 >
@@ -631,9 +634,9 @@ const ChatPanel = ({
                                 px: 1.5,
                                 py: 1,
                                 fontSize: '0.875rem',
-                                color: COLORS.text,
+                                color: theme.palette.text.primary,
                                 '& input::placeholder, & textarea::placeholder': {
-                                    color: COLORS.textSecondary,
+                                    color: theme.palette.text.secondary,
                                     opacity: 1,
                                 },
                             },
@@ -643,16 +646,16 @@ const ChatPanel = ({
                         onClick={() => handleSend()}
                         disabled={!inputValue.trim() || isLoading}
                         sx={{
-                            color: inputValue.trim() ? COLORS.text : COLORS.border,
+                            color: inputValue.trim() ? theme.palette.text.primary : theme.palette.divider,
                             mr: 0.5,
                             mb: 0.5,
                             '&:hover': {
-                                color: COLORS.accent,
+                                color: theme.palette.primary.main,
                             },
                         }}
                     >
                         {isLoading ? (
-                            <CircularProgress size={20} sx={{ color: COLORS.textSecondary }} />
+                            <CircularProgress size={20} sx={{ color: theme.palette.text.secondary }} />
                         ) : (
                             <SendIcon fontSize="small" />
                         )}
@@ -664,7 +667,7 @@ const ChatPanel = ({
                         display: 'block',
                         textAlign: 'center',
                         mt: 1,
-                        color: COLORS.border,
+                        color: theme.palette.divider,
                         fontSize: '0.6rem',
                     }}
                 >
@@ -699,7 +702,7 @@ const ReelAIChat = ({ open, onClose, reel }) => {
                         borderTopLeftRadius: 20,
                         borderTopRightRadius: 20,
                         overflow: 'hidden',
-                        bgcolor: COLORS.bg,
+                        bgcolor: theme.palette.background.default,
                         pb: 'calc(env(safe-area-inset-bottom) + var(--app-mobile-bottom-offset, 0px))',
                     },
                 }}
@@ -712,7 +715,7 @@ const ReelAIChat = ({ open, onClose, reel }) => {
                     sx={{
                         width: 40,
                         height: 4,
-                        bgcolor: COLORS.border,
+                        bgcolor: theme.palette.divider,
                         borderRadius: 2,
                         mx: 'auto',
                         mt: 1.5,
@@ -747,8 +750,8 @@ const ReelAIChat = ({ open, onClose, reel }) => {
                         zIndex: 1200,
                         overflow: 'hidden',
                         borderRadius: 0,
-                        bgcolor: COLORS.bg,
-                        borderLeft: `1px solid ${COLORS.border}`,
+                        bgcolor: theme.palette.background.default,
+                        borderLeft: `1px solid ${theme.palette.divider}`,
                     }}
                 >
                     <ChatPanel

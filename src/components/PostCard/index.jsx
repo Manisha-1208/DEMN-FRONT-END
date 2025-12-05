@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Card,
   Box,
@@ -37,6 +37,7 @@ import PostOptionsModal from './PostOptionsModal';
 import DeleteConfirmModal from './DeleteConfirmModal';
 import PostModal from './PostModal';
 import CommentsModal from './CommentsModal';
+import { MediaSkeleton, MediaErrorFallback } from '../feedback/Skeleton';
 
 // Animations
 const heartBeat = keyframes`
@@ -120,30 +121,45 @@ const StyledHeader = styled(Box)(({ theme }) => ({
 const StyledMediaContainer = styled(Box)(({ theme }) => ({
   position: 'relative',
   width: '100%',
-  background: theme.palette.background.default,
+  background: 'transparent',
   flexShrink: 0,
   overflow: 'hidden',
 }));
 
-const StyledMediaWrapper = styled(Box)(({ theme }) => ({
+const StyledMediaWrapper = styled(Box, {
+  shouldForwardProp: (prop) => prop !== 'viewMode',
+})(({ theme, viewMode }) => ({
   position: 'relative',
   width: '100%',
-  overflow: 'hidden',
+  // Dynamic height based on content, but constrained
+  minHeight: viewMode === 'grid' ? 'auto' : 300,
+  maxHeight: viewMode === 'grid' ? 'none' : 600, // Approx 4:5 ratio on typical phones
+  aspectRatio: viewMode === 'grid' ? '1 / 1' : 'auto',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  background: theme.palette.mode === 'dark' ? 'rgba(0, 0, 0, 0.3)' : 'rgba(0, 0, 0, 0.02)',
-  // Mobile-first: full width, dynamic height based on content
-  aspectRatio: '4 / 5',
-  maxHeight: 'none',
-  // Tablet and up: constrain height
-  [theme.breakpoints.up('sm')]: {
-    maxHeight: 320,
+  background: 'inherit',
+  overflow: 'hidden',
+  // Aspect ratio handling
+  '& > img, & > video': {
+    width: '100%',
+    height: '100%',
+    maxHeight: viewMode === 'grid' ? 'none' : 600,
+    objectFit: viewMode === 'grid' ? 'cover' : 'contain', // Ensure full content is visible
   },
-  // Large screens
-  [theme.breakpoints.up('md')]: {
-    maxHeight: 350,
-  },
+}));
+
+const HeartOverlay = styled(motion.div)(({ theme }) => ({
+  position: 'absolute',
+  top: '50%',
+  left: '50%',
+  transform: 'translate(-50%, -50%)',
+  zIndex: 10,
+  pointerEvents: 'none',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  filter: 'drop-shadow(0 0 10px rgba(0,0,0,0.3))',
 }));
 
 const StyledMaximizeButton = styled(IconButton)(({ theme }) => ({
@@ -263,7 +279,7 @@ const StyledActionButton = styled(IconButton, {
   },
 }));
 
-const PostCard = ({ item, type, onUpdate, onClick }) => {
+const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 'feed' }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showSnackbar } = useNotifications();
@@ -275,6 +291,30 @@ const PostCard = ({ item, type, onUpdate, onClick }) => {
   const [showCommentsModal, setShowCommentsModal] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageError, setImageError] = useState(false);
+  const [videoLoaded, setVideoLoaded] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const [showHeartAnimation, setShowHeartAnimation] = useState(false);
+  const lastTapRef = React.useRef(0);
+
+  const handleDoubleTap = (e) => {
+    e.stopPropagation();
+    const now = Date.now();
+    const DOUBLE_TAP_DELAY = 300;
+
+    if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
+      // Double tap detected
+      if (!localLiked) {
+        handleLike(e);
+      }
+      setShowHeartAnimation(true);
+      setTimeout(() => setShowHeartAnimation(false), 1000);
+    } else {
+      // Single tap - could be used for other actions like toggling controls
+    }
+    lastTapRef.current = now;
+  };
 
   // Optimistic UI updates for likes (no reload!)
   const [localLiked, setLocalLiked] = useState(item.is_liked);
@@ -631,49 +671,100 @@ const PostCard = ({ item, type, onUpdate, onClick }) => {
         {/* Media Content */}
         <StyledMediaContainer>
           {isPost && item.image_url && (
-            <StyledMediaWrapper>
-              <Box
-                component="img"
-                src={`${BACKEND_URL}${item.image_url}`}
-                alt="Post"
-                loading="lazy"
-                decoding="async"
-                sx={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                  objectPosition: 'center',
-                }}
-              />
-              <StyledMaximizeButton
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowPostModal(true);
-                }}
-                title="View full image"
-                aria-label="View full image"
-              >
-                <FullscreenIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />
-              </StyledMaximizeButton>
+            <StyledMediaWrapper onClick={handleDoubleTap} viewMode={viewMode}>
+              {/* Loading skeleton */}
+              {!imageLoaded && !imageError && <MediaSkeleton variant="image" />}
+
+              {/* Error fallback */}
+              {imageError && <MediaErrorFallback type="image" />}
+
+              {/* Actual image */}
+              {!imageError && (
+                <Box
+                  component="img"
+                  src={`${BACKEND_URL}${item.image_url}`}
+                  alt="Post"
+                  loading={priority ? "eager" : "lazy"}
+                  fetchPriority={priority ? "high" : "auto"}
+                  decoding="async"
+                  onLoad={() => setImageLoaded(true)}
+                  onError={() => setImageError(true)}
+                />
+              )}
+
+              {/* Heart Animation Overlay */}
+              <AnimatePresence>
+                {showHeartAnimation && (
+                  <HeartOverlay
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1.2, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, type: 'spring' }}
+                  >
+                    <FavoriteIcon sx={{ fontSize: 100, color: 'white' }} />
+                  </HeartOverlay>
+                )}
+              </AnimatePresence>
+
+              {/* Fullscreen button - only show when image loaded successfully */}
+              {imageLoaded && !imageError && (
+                <StyledMaximizeButton
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowPostModal(true);
+                  }}
+                  title="View full image"
+                  aria-label="View full image"
+                >
+                  <FullscreenIcon sx={{ fontSize: { xs: 16, sm: 18 } }} />
+                </StyledMaximizeButton>
+              )}
             </StyledMediaWrapper>
           )}
 
           {!isPost && item.video_url && (
-            <StyledMediaWrapper>
-              <Box
-                component="video"
-                src={`${BACKEND_URL}${item.video_url}`}
-                controls
-                muted
-                playsInline
-                preload="metadata"
-                sx={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                  objectPosition: 'center',
-                }}
-              />
+            <StyledMediaWrapper onClick={handleDoubleTap} viewMode={viewMode}>
+              {/* Loading skeleton */}
+              {!videoLoaded && !videoError && <MediaSkeleton variant="video" />}
+
+              {/* Error fallback */}
+              {videoError && <MediaErrorFallback type="video" />}
+
+              {/* Actual video */}
+              {!videoError && (
+                <Box
+                  component="video"
+                  src={`${BACKEND_URL}${item.video_url}`}
+                  controls
+                  muted
+                  playsInline
+                  preload="metadata"
+                  onLoadedData={() => setVideoLoaded(true)}
+                  onError={() => setVideoError(true)}
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                    objectPosition: 'center',
+                    opacity: videoLoaded ? 1 : 0,
+                    transition: 'opacity 0.3s ease-in-out',
+                  }}
+                />
+              )}
+
+              {/* Heart Animation Overlay */}
+              <AnimatePresence>
+                {showHeartAnimation && (
+                  <HeartOverlay
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1.2, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, type: 'spring' }}
+                  >
+                    <FavoriteIcon sx={{ fontSize: 100, color: 'white' }} />
+                  </HeartOverlay>
+                )}
+              </AnimatePresence>
             </StyledMediaWrapper>
           )}
         </StyledMediaContainer>
@@ -910,6 +1001,7 @@ PostCard.propTypes = {
   type: PropTypes.oneOf(['post', 'reel']).isRequired,
   onUpdate: PropTypes.func,
   onClick: PropTypes.func,
+  priority: PropTypes.bool,
 };
 
 // Create motion component at module level to prevent recreation on every render
@@ -940,6 +1032,7 @@ const areEqual = (prevProps, nextProps) => {
 
   if (prevProps.onUpdate !== nextProps.onUpdate) return false;
   if (prevProps.onClick !== nextProps.onClick) return false;
+  if (prevProps.priority !== nextProps.priority) return false;
 
   return true;
 };

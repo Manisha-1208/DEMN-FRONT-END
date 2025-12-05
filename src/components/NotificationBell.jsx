@@ -96,6 +96,7 @@ const sseManager = {
 const StyledBadge = styled(Badge)(() => ({
   '& .MuiBadge-badge': {
     animation: 'pulse 2s ease-in-out infinite',
+    willChange: 'transform', // GPU acceleration - prevent repaints
   },
   '@keyframes pulse': {
     '0%, 100%': {
@@ -157,9 +158,14 @@ const NotificationBell = () => {
   // Track seen notification IDs to prevent duplicate count increments
   const seenNotificationIds = useRef(new Set());
 
+  // Throttle cache updates using RAF to prevent jittering
+  const cacheUpdateRafId = useRef(null);
+  const pendingCacheUpdates = useRef(new Map());
+
   const open = Boolean(anchorEl);
 
-  const updateContentCaches = useCallback((contentId, contentType, likes_count, comments_count) => {
+  // Immediate cache update function (called by throttled wrapper)
+  const performCacheUpdate = useCallback((contentId, contentType, likes_count, comments_count) => {
     queryClient.setQueryData(['feed'], (oldData) => {
       if (!oldData?.pages) return oldData;
 
@@ -280,6 +286,40 @@ const NotificationBell = () => {
       return hasAnyChanges ? { ...oldData, pages: newPages } : oldData;
     });
   }, [queryClient]);
+
+  // Throttled wrapper using requestAnimationFrame - batches rapid cache updates
+  const updateContentCaches = useCallback((contentId, contentType, likes_count, comments_count) => {
+    // Store pending update
+    const key = `${contentType}_${contentId}`;
+    pendingCacheUpdates.current.set(key, { contentId, contentType, likes_count, comments_count });
+
+    // Cancel existing RAF if any
+    if (cacheUpdateRafId.current !== null) {
+      return; // Already scheduled
+    }
+
+    // Schedule update for next animation frame (60fps)
+    cacheUpdateRafId.current = requestAnimationFrame(() => {
+      cacheUpdateRafId.current = null;
+
+      // Process all pending updates in batch
+      pendingCacheUpdates.current.forEach(({ contentId, contentType, likes_count, comments_count }) => {
+        performCacheUpdate(contentId, contentType, likes_count, comments_count);
+      });
+
+      // Clear pending updates
+      pendingCacheUpdates.current.clear();
+    });
+  }, [performCacheUpdate]);
+
+  // Cleanup RAF on unmount
+  useEffect(() => {
+    return () => {
+      if (cacheUpdateRafId.current !== null) {
+        cancelAnimationFrame(cacheUpdateRafId.current);
+      }
+    };
+  }, []);
 
   // ─── SSE FLOW: Step 2/3 ─── Parse SSE messages, handle notifications and silent content updates
   const handleSSEMessage = useCallback((event) => {

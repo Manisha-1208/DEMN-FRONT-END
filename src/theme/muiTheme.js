@@ -3,6 +3,7 @@
 // Modern color palette for AI + Social Media (Purple, Pink, Blue)
 // Inspired by modern AI platforms: Claude, ChatGPT, Gemini
 // Uses MUI's color system for industry-standard design
+//
 
 import { createTheme, alpha } from '@mui/material/styles';
 import { grey } from '@mui/material/colors';
@@ -73,21 +74,21 @@ const lightTheme = {
     warning: colors.warning,
     error: colors.error,
     background: {
-      default: grey[50],       // #FAFAFA - Neutral light grey background
+      default: '#FAFAFA',      // Neutral light grey background
       paper: '#FFFFFF',        // Pure white for cards/paper
     },
     text: {
-      primary: grey[900],      // #212121 - Dark text for contrast
-      secondary: grey[600],    // #757575 - Medium grey for secondary text
-      disabled: grey[400],     // #BDBDBD - Light grey for disabled
+      primary: '#000000',      // True Black for sharpness
+      secondary: '#555555',    // Darker grey for better readability
+      disabled: '#9E9E9E',     // Standard disabled
     },
-    divider: grey[300],        // #E0E0E0 - Neutral divider
+    divider: '#EFEFEF',        // Subtle divider
     action: {
       active: colors.primary.main,
-      hover: grey[100],         // #F5F5F5 - Light hover state
-      selected: grey[200],     // #EEEEEE - Selected state
-      disabled: grey[400],      // #BDBDBD
-      disabledBackground: grey[200], // #EEEEEE
+      hover: '#F5F5F5',         // Light hover state
+      selected: '#EEEEEE',     // Selected state
+      disabled: '#BDBDBD',      // #BDBDBD
+      disabledBackground: '#EEEEEE', // #EEEEEE
     },
   },
 };
@@ -118,21 +119,21 @@ const darkTheme = {
     warning: colors.warning,
     error: colors.error,
     background: {
-      default: grey[900],    // #212121 - Neutral dark grey
-      paper: grey[800],      // #424242 - Slightly lighter for cards
+      default: '#000000',    // True Black - Premium feel
+      paper: '#121212',      // Very Dark Grey - Subtle separation
     },
     text: {
-      primary: grey[50],     // #FAFAFA - MUI standard
-      secondary: grey[400],   // #BDBDBD
-      disabled: grey[600],   // #757575
+      primary: '#FFFFFF',    // Pure White
+      secondary: '#A0A0A0',  // Light Grey for secondary
+      disabled: '#525252',   // Darker Grey
     },
-    divider: grey[700],       // #616161 - Neutral divider
+    divider: '#262626',       // Subtle divider
     action: {
       active: '#A78BFA',     // Light purple for active state
-      hover: grey[800],      // Dark hover state
-      selected: grey[700],
-      disabled: grey[700],
-      disabledBackground: grey[800],
+      hover: '#1A1A1A',      // Very subtle hover
+      selected: '#262626',
+      disabled: '#404040',
+      disabledBackground: '#262626',
     },
   },
 };
@@ -237,7 +238,7 @@ const getThemeConfig = (mode) => ({
         contained: {
           // Additional glow intensity for contained buttons
           '&:hover': {
-             // Let root handle the dynamic color, specific overrides here if needed
+            // Let root handle the dynamic color, specific overrides here if needed
           },
         },
         outlined: ({ ownerState, theme }) => ({
@@ -267,12 +268,12 @@ const getThemeConfig = (mode) => ({
           transition: 'transform 0.1s ease-out',
           // GPU acceleration
           willChange: 'transform',
-          
+
           // Active state works on all devices
           '&:active': {
             transform: 'scale(0.92)',
           },
-          
+
           // Hover effects only on non-touch devices
           '@media (hover: hover) and (pointer: fine)': {
             '&:hover': {
@@ -328,18 +329,20 @@ const getThemeConfig = (mode) => ({
         },
       },
     },
-    
+
     // Action Area (for Cards) - Add Scale effect
     MuiCardActionArea: {
       styleOverrides: {
         root: {
-           transition: 'transform 0.1s ease-in-out',
-           '&:active': {
-             transform: 'scale(0.98)',
-           },
-           '&:hover .MuiCardActionArea-focusHighlight': {
-             opacity: 0, // Disable default overlay since we use scale/shadow
-           },
+          transition: 'transform 0.1s ease-in-out',
+          // GPU acceleration for smooth animations
+          willChange: 'transform',
+          '&:active': {
+            transform: 'scale(0.98)',
+          },
+          '&:hover .MuiCardActionArea-focusHighlight': {
+            opacity: 0, // Disable default overlay since we use scale/shadow
+          },
         },
       },
     },
@@ -376,9 +379,12 @@ const getThemeConfig = (mode) => ({
           fontWeight: 500,
         },
         clickable: {
+          // GPU acceleration for click animations
+          willChange: 'transform',
+          transition: 'transform 0.1s ease-out',
           '&:active': {
-             boxShadow: 'none',
-             transform: 'scale(0.95)', // Scale for clickable chips
+            boxShadow: 'none',
+            transform: 'scale(0.95)', // Scale for clickable chips
           },
         }
       },
@@ -463,6 +469,8 @@ export const createAppTheme = (mode = 'light') => {
         styleOverrides: {
           body: {
             transition: 'margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            // GPU acceleration for sidebar transitions
+            willChange: 'margin-left',
           },
           // Add left margin when sidebar is present on desktop
           'body.has-left-nav': {

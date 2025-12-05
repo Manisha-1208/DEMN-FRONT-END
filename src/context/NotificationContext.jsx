@@ -20,6 +20,80 @@ import ProcessingSSEClient from '../utils/processingSSE';
 
 const NotificationContext = createContext();
 
+/**
+ * Throttle callback using requestAnimationFrame for smooth 60fps updates
+ * Prevents excessive re-renders from rapid SSE updates
+ */
+function useThrottledCallback(callback, deps) {
+  const rafIdRef = useRef(null);
+  const lastCallTimeRef = useRef(0);
+  const pendingArgsRef = useRef(null);
+
+  const throttledCallback = useCallback((...args) => {
+    // Store the latest arguments
+    pendingArgsRef.current = args;
+
+    // If already scheduled, skip
+    if (rafIdRef.current !== null) return;
+
+    const now = performance.now();
+    const timeSinceLastCall = now - lastCallTimeRef.current;
+
+    // Throttle to max 60fps (16.67ms between updates)
+    if (timeSinceLastCall >= 16) {
+      lastCallTimeRef.current = now;
+      callback(...args);
+    } else {
+      // Schedule for next animation frame
+      rafIdRef.current = requestAnimationFrame(() => {
+        rafIdRef.current = null;
+        lastCallTimeRef.current = performance.now();
+        if (pendingArgsRef.current) {
+          callback(...pendingArgsRef.current);
+          pendingArgsRef.current = null;
+        }
+      });
+    }
+  }, deps);
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
+    };
+  }, []);
+
+  return throttledCallback;
+}
+
+/**
+ * Debounce callback for mobile notifications
+ * Prevents notification spam by delaying execution
+ */
+function useDebouncedCallback(callback, delay, deps) {
+  const timeoutRef = useRef(null);
+
+  const debouncedCallback = useCallback((...args) => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    timeoutRef.current = setTimeout(() => {
+      callback(...args);
+    }, delay);
+  }, deps);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  return debouncedCallback;
+}
+
 // Slide transition for mobile snackbars (slide down from top)
 function SlideDownTransition(props) {
   return <Slide {...props} direction="down" />;
@@ -40,12 +114,57 @@ export function NotificationProvider({ children }) {
   const sseClientsRef = useRef({});
   const [snackbarQueue, setSnackbarQueue] = useState([]);
   const [currentSnackbar, setCurrentSnackbar] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingProgress, setProcessingProgress] = useState(0);
+  const [mobileNotification, setMobileNotification] = useState(null);
+
+  // Batch state updates for SSE progress to prevent jittering
+  const pendingProgressUpdate = useRef(null);
+  const pendingNotificationUpdates = useRef(new Map());
+
+  /**
+   * Throttled progress update - Max 60fps to prevent jittering
+   * Batches progress and processing state into single update
+   */
+  const updateProgress = useCallback((progress) => {
+    setIsProcessing(true);
+    setProcessingProgress(progress);
+  }, []);
+
+  const throttledProgressUpdate = useThrottledCallback(updateProgress, [updateProgress]);
+
+  /**
+   * Throttled notification update - Batches multiple notification updates
+   */
+  const updateNotificationsThrottled = useCallback((contentId, updates) => {
+    setNotifications(prev => {
+      const updated = prev.map(notif => {
+        if (notif.id === contentId) {
+          return { ...notif, ...updates };
+        }
+        return notif;
+      });
+      return updated;
+    });
+  }, []);
+
+  const throttledNotificationUpdate = useThrottledCallback(updateNotificationsThrottled, [updateNotificationsThrottled]);
+
+  /**
+   * Debounced mobile notification setter - Prevents spam
+   */
+  const setMobileNotificationDebounced = useDebouncedCallback(
+    (notification) => setMobileNotification(notification),
+    50,
+    []
+  );
 
   /**
    * Show snackbar notification
    */
   const showSnackbar = useCallback((message, severity = 'info', options = {}) => {
     console.log('[NotificationContext] showSnackbar called:', { message, severity, options });
+
     const snackbar = {
       id: Date.now(),
       message,
@@ -55,13 +174,30 @@ export function NotificationProvider({ children }) {
       clickable: !!options.onClick,
       ...options
     };
+
+    // On mobile, show simple notifications via bottom nav animation only
+    // Only show snackbar for actionable notifications (with onClick) or critical ones
+    if (isMobile && !options.onClick && !options.forceSnackbar) {
+      console.log('[NotificationContext] Mobile: Using bottom nav animation instead of snackbar');
+
+      // Trigger mobile notification animation (debounced to prevent spam)
+      setMobileNotificationDebounced({ severity, message });
+
+      // Auto-clear after duration
+      setTimeout(() => {
+        setMobileNotification(null);
+      }, snackbar.duration);
+
+      return;
+    }
+
     console.log('[NotificationContext] Adding to snackbar queue:', snackbar);
     setSnackbarQueue(prev => {
       const newQueue = [...prev, snackbar];
       console.log('[NotificationContext] Snackbar queue updated:', newQueue.length, 'items');
       return newQueue;
     });
-  }, []);
+  }, [isMobile, setMobileNotificationDebounced]);
 
   // Process snackbar queue
   useEffect(() => {
@@ -109,6 +245,7 @@ export function NotificationProvider({ children }) {
     const client = new ProcessingSSEClient(contentType, contentId, token);
 
     // ─── SSE FLOW: Step 2/3 ─── Handle progress updates, update notification state
+    // Using throttled callbacks to prevent jittering from rapid SSE updates
     client.on('update', (data) => {
       console.log(`[NotificationContext] SSE Update for ${contentType} ${contentId}:`, {
         progress: data.progress,
@@ -118,39 +255,27 @@ export function NotificationProvider({ children }) {
         verificationStatus: data.verification_status
       });
 
-      setNotifications(prev => {
-        const updated = prev.map(notif => {
-          if (notif.id === contentId) {
-            console.log(`[NotificationContext] Updating notification ${contentId}:`, {
-              oldProgress: notif.progress,
-              newProgress: data.progress,
-              oldMessage: notif.message,
-              newMessage: data.message
-            });
-            return {
-              ...notif,
-              progress: data.progress !== undefined ? data.progress : notif.progress || 0,
-              message: data.message || notif.message,
-              step: data.step || notif.step,
-              processing_status: data.processing_status || notif.processing_status,
-              verification_status: data.verification_status || notif.verification_status,
-              reason: data.reason || notif.reason,
-              violations: data.violations || notif.violations
-            };
-          }
-          return notif;
-        });
+      // Update processing state and progress (throttled to 60fps)
+      if (data.progress !== undefined) {
+        throttledProgressUpdate(data.progress);
+      }
 
-        // Check if notification was found and updated
-        const wasUpdated = updated.some(n => n.id === contentId && n.progress === data.progress);
-        if (!wasUpdated) {
-          console.warn(`[NotificationContext] Notification ${contentId} not found in state!`, {
-            availableIds: prev.map(n => n.id)
-          });
-        }
+      // Batch notification updates to prevent excessive re-renders
+      const updates = {
+        progress: data.progress !== undefined ? data.progress : undefined,
+        message: data.message,
+        step: data.step,
+        processing_status: data.processing_status,
+        verification_status: data.verification_status,
+        reason: data.reason,
+        violations: data.violations
+      };
 
-        return updated;
-      });
+      // Remove undefined values to avoid overwriting with undefined
+      Object.keys(updates).forEach(key => updates[key] === undefined && delete updates[key]);
+
+      // Use throttled update to batch rapid SSE updates
+      throttledNotificationUpdate(contentId, updates);
     });
 
     // ─── SSE FLOW: Completion Handler ─── Handle processing complete, show snackbar, dispatch feed refresh event
@@ -160,6 +285,9 @@ export function NotificationProvider({ children }) {
         verification_status: data.verification_status,
         message: data.message
       });
+
+      // Update to 100% progress before clearing
+      setProcessingProgress(100);
 
       // Keep notification visible at 100% for a moment before removing
       setNotifications(prev =>
@@ -175,6 +303,9 @@ export function NotificationProvider({ children }) {
         setNotifications(prev =>
           prev.filter(notif => notif.id !== contentId)
         );
+        // Clear processing state after animation
+        setIsProcessing(false);
+        setProcessingProgress(0);
       }, 800);
 
       // Show toast notification based on status
@@ -251,6 +382,10 @@ export function NotificationProvider({ children }) {
         prev.filter(notif => notif.id !== contentId)
       );
 
+      // Clear processing state on error
+      setIsProcessing(false);
+      setProcessingProgress(0);
+
       showSnackbar(
         'Connection lost. Processing continues in background.',
         'warning',
@@ -264,7 +399,7 @@ export function NotificationProvider({ children }) {
     client.connect();
 
     sseClientsRef.current[contentId] = client;
-  }, [navigate, showSnackbar]);
+  }, [navigate, showSnackbar, throttledProgressUpdate, throttledNotificationUpdate]);
 
   /**
    * Remove notification
@@ -349,8 +484,11 @@ export function NotificationProvider({ children }) {
     addNotification,
     removeNotification,
     updateNotification,
-    showSnackbar
-  }), [notifications, addNotification, removeNotification, updateNotification, showSnackbar]);
+    showSnackbar,
+    isProcessing,
+    processingProgress,
+    mobileNotification
+  }), [notifications, addNotification, removeNotification, updateNotification, showSnackbar, isProcessing, processingProgress, mobileNotification]);
 
   // Memoize icon size to prevent recreation - smaller for mobile
   const iconSize = useMemo(() =>
@@ -373,56 +511,55 @@ export function NotificationProvider({ children }) {
     }
   }, [iconSize]);
 
-  // Memoize base snackbar styles - Clean, minimalistic AI vibe, optimized for mobile
+  // Memoize base snackbar styles - Mobile-optimized, compact design
   const baseSnackbarStyles = useMemo(() => ({
-    minWidth: { xs: 'calc(100vw - 24px)', sm: '300px', md: '320px' },
-    maxWidth: { xs: 'calc(100vw - 24px)', sm: '380px', md: '400px' },
-    borderRadius: { xs: '16px', sm: '12px' },
-    // Glassmorphism effect for AI vibe - enhanced for mobile
-    backdropFilter: isMobile ? 'blur(16px)' : 'blur(12px)',
-    WebkitBackdropFilter: isMobile ? 'blur(16px)' : 'blur(12px)',
+    minWidth: { xs: 'auto', sm: '280px', md: '320px' },
+    maxWidth: { xs: '100%', sm: '360px', md: '400px' },
+    width: { xs: '100%', sm: 'auto' },
+    borderRadius: { xs: '8px', sm: '10px' },
+    // Simplified backdrop for better mobile performance
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
     boxShadow: isDark
-      ? isMobile
-        ? '0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12)'
-        : '0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-      : isMobile
-        ? '0 12px 40px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6)'
-        : '0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.5)',
-    padding: { xs: '12px 16px', sm: '12px 16px' },
-    fontSize: { xs: '0.875rem', sm: '0.875rem' },
+      ? '0 2px 12px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1)'
+      : '0 2px 12px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05)',
+    padding: { xs: '6px 10px', sm: '12px 16px' },
+    fontSize: { xs: '0.75rem', sm: '0.875rem' },
     fontWeight: 500,
-    lineHeight: 1.5,
+    lineHeight: 1.3,
     letterSpacing: '0.01em',
-    border: isDark
-      ? '1px solid rgba(255, 255, 255, 0.08)'
-      : '1px solid rgba(255, 255, 255, 0.3)',
+    border: 'none',
+    minHeight: { xs: 'auto', sm: 'auto' },
     '& .MuiAlert-icon': {
-      padding: { xs: '2px 0', sm: '4px 0' },
-      marginRight: { xs: '12px', sm: '12px' },
+      padding: { xs: '0', sm: '2px 0' },
+      marginRight: { xs: '6px', sm: '12px' },
       opacity: 0.95,
-      alignSelf: 'flex-start',
+      alignSelf: 'center',
+      fontSize: { xs: '0.875rem', sm: '1.25rem' },
     },
     '& .MuiAlert-message': {
-      padding: { xs: '2px 0', sm: '4px 0' },
+      padding: '0',
       display: 'flex',
       alignItems: 'center',
       width: '100%',
+      overflow: 'hidden',
     },
     '& .MuiAlert-action': {
-      padding: '0 0 0 8px',
-      marginRight: '-4px',
-      alignSelf: 'flex-start',
+      padding: '0 0 0 4px',
+      marginRight: '-2px',
+      marginLeft: 'auto',
+      alignSelf: 'center',
       '& .MuiIconButton-root': {
         color: 'inherit',
-        opacity: 0.8,
-        padding: { xs: '6px', sm: '8px' },
+        opacity: 0.7,
+        padding: { xs: '2px', sm: '6px' },
         '&:hover': {
           opacity: 1,
-          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          backgroundColor: 'rgba(255, 255, 255, 0.15)',
         },
       },
     },
-  }), [isDark, isMobile]);
+  }), [isDark]);
 
   // Memoize severity-specific styles - Subtle, sophisticated colors
   const severityStyles = useMemo(() => ({
@@ -529,15 +666,19 @@ export function NotificationProvider({ children }) {
           }}
           sx={{
             position: 'fixed !important',
-            // Optimized z-index: above ProcessingTracker (1400) but below modals
-            zIndex: '1500 !important',
-            // Mobile: Use CSS variable for safe navbar clearance + safe area inset
+            // High z-index to overlay navbar (navbar is 1100, bottom nav is 1200)
+            zIndex: '1300 !important',
+            // Mobile: Overlay on navbar between logo and bell icon
             top: isMobile
-              ? 'calc(var(--app-mobile-top-offset, 64px) + env(safe-area-inset-top) + 12px) !important'
+              ? 'calc(env(safe-area-inset-top) + 8px) !important'
               : 'auto !important',
             bottom: isMobile ? 'auto !important' : '24px !important',
-            left: isMobile ? '12px !important' : 'auto !important',
-            right: isMobile ? '12px !important' : '24px !important',
+            // Center horizontally with padding from logo (left ~60px) and bell icon (right ~60px)
+            left: isMobile ? '60px !important' : 'auto !important',
+            right: isMobile ? '60px !important' : '24px !important',
+            // Auto width to fit content within available space
+            width: isMobile ? 'auto !important' : 'auto !important',
+            maxWidth: isMobile ? 'calc(100vw - 120px) !important' : '400px !important',
           }}
         >
           {currentSnackbar && (
@@ -553,7 +694,8 @@ export function NotificationProvider({ children }) {
                 sx={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 1,
+                  gap: { xs: 0.5, sm: 1 },
+                  width: '100%',
                 }}
               >
                 <Box
@@ -562,9 +704,11 @@ export function NotificationProvider({ children }) {
                     flex: 1,
                     wordBreak: 'break-word',
                     display: '-webkit-box',
-                    WebkitLineClamp: 2,
+                    WebkitLineClamp: { xs: 1, sm: 3 },
                     WebkitBoxOrient: 'vertical',
                     overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: { xs: 'nowrap', sm: 'normal' },
                   }}
                 >
                   {currentSnackbar.message}
@@ -573,10 +717,11 @@ export function NotificationProvider({ children }) {
                   <Box
                     component="span"
                     sx={{
-                      fontSize: '0.875rem',
-                      opacity: 0.85,
-                      fontWeight: 500,
+                      fontSize: { xs: '0.625rem', sm: '0.875rem' },
+                      opacity: 0.9,
+                      fontWeight: 600,
                       flexShrink: 0,
+                      ml: { xs: 0.25, sm: 0.5 },
                     }}
                   >
                     →

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import {
   Dialog,
@@ -19,32 +19,19 @@ import {
   Close as CloseIcon,
   Link as LinkIcon,
   FormatQuote as FormatQuoteIcon,
-  LightMode as LightModeIcon,
-  DarkMode as DarkModeIcon,
-  MenuBook as BookIcon,
   TextIncrease as TextIncreaseIcon,
   TextDecrease as TextDecreaseIcon,
   AutoAwesome as AIIcon,
 } from '@mui/icons-material';
 import { MobileBottomSheet } from '../mobile';
-import { useTheme as useAppTheme } from '../../context/ThemeContext';
 
 const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge }) => {
   const muiTheme = useMuiTheme();
-  const { isDarkMode } = useAppTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
 
-  // Reader States
-  const [readerTheme, setReaderTheme] = useState(() => (isDarkMode ? 'dark' : 'light'));
+  // Font Scale Engine
   const [fontLevel, setFontLevel] = useState(1);
 
-  useEffect(() => {
-    if (isOpen) {
-      setReaderTheme(isDarkMode ? 'dark' : 'light');
-    }
-  }, [isOpen, isDarkMode]);
-
-  // Font Scale Engine
   const fontConfig = useMemo(() => {
     const scales = [
       { body: '0.875rem', h3: '1.125rem', height: 1.6 },
@@ -55,60 +42,27 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
     return scales[fontLevel];
   }, [fontLevel]);
 
-  // Reader Theme Engine - Consistent color palette
-  const currentTheme = useMemo(() => {
-    const themes = {
-      light: {
-        bg: '#FFFFFF',
-        paper: '#F5F5F7',
-        paperAlt: '#EEEEF0',
-        text: '#1D1D1F',
-        textSecondary: '#6E6E73',
-        accent: '#8B5CF6',
-        accentSecondary: '#EC4899',
-        border: '#D2D2D7',
-        quoteBg: alpha('#8B5CF6', 0.06),
-        sourceBg: alpha('#8B5CF6', 0.08),
-        sourceBorder: alpha('#8B5CF6', 0.2),
-        fontFamily: '"Georgia", "Times New Roman", serif',
-      },
-      dark: {
-        bg: '#1C1C1E',
-        paper: '#2C2C2E',
-        paperAlt: '#3A3A3C',
-        text: '#F5F5F7',
-        textSecondary: '#A1A1A6',
-        accent: '#A78BFA',
-        accentSecondary: '#F472B6',
-        border: '#3A3A3C',
-        quoteBg: alpha('#A78BFA', 0.12),
-        sourceBg: alpha('#A78BFA', 0.15),
-        sourceBorder: alpha('#A78BFA', 0.3),
-        fontFamily: '"Georgia", "Times New Roman", serif',
-      },
-      warm: {
-        bg: '#FAF6F1',
-        paper: '#F3EDE4',
-        paperAlt: '#EBE3D7',
-        text: '#3D3229',
-        textSecondary: '#6B5D4D',
-        accent: '#9D5C3C',
-        accentSecondary: '#B8784C',
-        border: '#DDD5C8',
-        quoteBg: alpha('#9D5C3C', 0.08),
-        sourceBg: alpha('#9D5C3C', 0.1),
-        sourceBorder: alpha('#9D5C3C', 0.25),
-        fontFamily: '"Merriweather", "Georgia", serif',
-      },
-    };
-    return themes[readerTheme];
-  }, [readerTheme]);
+  // Global Theme Mapping
+  const currentTheme = useMemo(() => ({
+    bg: muiTheme.palette.background.paper,
+    paper: muiTheme.palette.background.default,
+    paperAlt: alpha(muiTheme.palette.action.hover, 0.1),
+    text: muiTheme.palette.text.primary,
+    textSecondary: muiTheme.palette.text.secondary,
+    accent: muiTheme.palette.primary.main,
+    accentSecondary: muiTheme.palette.secondary.main,
+    border: muiTheme.palette.divider,
+    quoteBg: alpha(muiTheme.palette.primary.main, 0.06),
+    sourceBg: alpha(muiTheme.palette.primary.main, 0.08),
+    sourceBorder: alpha(muiTheme.palette.primary.main, 0.2),
+    fontFamily: '"Georgia", "Times New Roman", serif',
+  }), [muiTheme]);
 
   const handleFontChange = (delta) => {
     setFontLevel((prev) => Math.min(Math.max(prev + delta, 0), 3));
   };
 
-  // Reader Controls Component
+  // Reader Controls Component (Font size only)
   const ReaderControls = () => (
     <Box
       sx={{
@@ -121,72 +75,34 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
         border: `1.5px solid ${currentTheme.border}`,
       }}
     >
-      {/* Font Controls - Hidden on very small screens */}
-      <Box sx={{ display: { xs: 'none', sm: 'flex' }, borderRight: `1.5px solid ${currentTheme.border}`, pr: 0.5, mr: 0.5 }}>
-        <Tooltip title="Smaller">
-          <IconButton
-            size="small"
-            onClick={() => handleFontChange(-1)}
-            disabled={fontLevel === 0}
-            sx={{
-              color: currentTheme.textSecondary,
-              '&:hover': { bgcolor: currentTheme.paperAlt },
-              '&.Mui-disabled': { color: alpha(currentTheme.textSecondary, 0.3) },
-            }}
-          >
-            <TextDecreaseIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title="Larger">
-          <IconButton
-            size="small"
-            onClick={() => handleFontChange(1)}
-            disabled={fontLevel === 3}
-            sx={{
-              color: currentTheme.textSecondary,
-              '&:hover': { bgcolor: currentTheme.paperAlt },
-              '&.Mui-disabled': { color: alpha(currentTheme.textSecondary, 0.3) },
-            }}
-          >
-            <TextIncreaseIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-      </Box>
-
-      {/* Theme Controls */}
-      <IconButton
-        size="small"
-        onClick={() => setReaderTheme('light')}
-        sx={{
-          color: readerTheme === 'light' ? '#FDB813' : currentTheme.textSecondary,
-          bgcolor: readerTheme === 'light' ? alpha('#FDB813', 0.15) : 'transparent',
-          '&:hover': { bgcolor: readerTheme === 'light' ? alpha('#FDB813', 0.2) : currentTheme.paperAlt },
-        }}
-      >
-        <LightModeIcon fontSize="small" />
-      </IconButton>
-      <IconButton
-        size="small"
-        onClick={() => setReaderTheme('warm')}
-        sx={{
-          color: readerTheme === 'warm' ? '#A0522D' : currentTheme.textSecondary,
-          bgcolor: readerTheme === 'warm' ? alpha('#A0522D', 0.15) : 'transparent',
-          '&:hover': { bgcolor: readerTheme === 'warm' ? alpha('#A0522D', 0.2) : currentTheme.paperAlt },
-        }}
-      >
-        <BookIcon fontSize="small" />
-      </IconButton>
-      <IconButton
-        size="small"
-        onClick={() => setReaderTheme('dark')}
-        sx={{
-          color: readerTheme === 'dark' ? '#90CAF9' : currentTheme.textSecondary,
-          bgcolor: readerTheme === 'dark' ? alpha('#90CAF9', 0.15) : 'transparent',
-          '&:hover': { bgcolor: readerTheme === 'dark' ? alpha('#90CAF9', 0.2) : currentTheme.paperAlt },
-        }}
-      >
-        <DarkModeIcon fontSize="small" />
-      </IconButton>
+      <Tooltip title="Smaller">
+        <IconButton
+          size="small"
+          onClick={() => handleFontChange(-1)}
+          disabled={fontLevel === 0}
+          sx={{
+            color: currentTheme.textSecondary,
+            '&:hover': { bgcolor: currentTheme.paperAlt },
+            '&.Mui-disabled': { color: alpha(currentTheme.textSecondary, 0.3) },
+          }}
+        >
+          <TextDecreaseIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+      <Tooltip title="Larger">
+        <IconButton
+          size="small"
+          onClick={() => handleFontChange(1)}
+          disabled={fontLevel === 3}
+          sx={{
+            color: currentTheme.textSecondary,
+            '&:hover': { bgcolor: currentTheme.paperAlt },
+            '&.Mui-disabled': { color: alpha(currentTheme.textSecondary, 0.3) },
+          }}
+        >
+          <TextIncreaseIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
     </Box>
   );
 
@@ -218,20 +134,19 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
                 }}
               >
                 Verified on {(() => {
-                  // ─── TIMEZONE CONVERSION ─── Parse UTC timestamp and convert to user's local timezone
                   if (!factCheck.verified_at) return 'N/A';
-                  const normalizedTimestamp = factCheck.verified_at.endsWith('Z') 
-                    ? factCheck.verified_at 
-                    : factCheck.verified_at.includes('T') 
-                      ? `${factCheck.verified_at}Z` 
+                  const normalizedTimestamp = factCheck.verified_at.endsWith('Z')
+                    ? factCheck.verified_at
+                    : factCheck.verified_at.includes('T')
+                      ? `${factCheck.verified_at}Z`
                       : factCheck.verified_at;
                   const date = new Date(normalizedTimestamp);
                   if (isNaN(date.getTime())) return 'N/A';
-                  return date.toLocaleDateString(undefined, { 
-                    weekday: 'long', 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
+                  return date.toLocaleDateString(undefined, {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
                   });
                 })()}
               </Typography>
@@ -405,7 +320,6 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
                       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
                         {result.verification.sources.map((source, sIdx) => (
                           source.url ? (
-                            // Valid URL - render as clickable link
                             <Link
                               key={sIdx}
                               href={source.url}
@@ -441,7 +355,6 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
                               {source.name}
                             </Link>
                           ) : (
-                            // No valid URL - render as non-clickable chip
                             <Box
                               key={sIdx}
                               sx={{
@@ -497,14 +410,12 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
         paperSx={{
           bgcolor: currentTheme.bg,
           transition: 'background-color 0.3s ease',
-          // Override the gradient border color based on theme
           '&::before': {
             background: `linear-gradient(90deg, ${currentTheme.accent}, ${currentTheme.accentSecondary}, ${currentTheme.accent}) !important`,
           },
         }}
         contentSx={{ p: 0, display: 'flex', flexDirection: 'column' }}
       >
-        {/* Mobile Header with Controls */}
         <Box
           sx={{
             display: 'flex',
@@ -533,7 +444,6 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
           </Typography>
           <ReaderControls />
         </Box>
-        {/* Scrollable Content */}
         <Box
           sx={{
             flex: 1,
@@ -568,11 +478,10 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
       sx={{
         backdropFilter: 'blur(8px)',
         '& .MuiBackdrop-root': {
-          bgcolor: readerTheme === 'dark' ? 'rgba(0,0,0,0.9)' : 'rgba(0,0,0,0.7)',
+          bgcolor: 'rgba(0,0,0,0.7)',
         },
       }}
     >
-      {/* Desktop Header */}
       <DialogTitle
         sx={{
           display: 'flex',

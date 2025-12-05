@@ -16,7 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Error as ErrorIcon, Refresh as RefreshIcon } from '@mui/icons-material';
 
 // API Service
-import { publicAnalyticsAPI } from '../../services/publicAnalytics';
+import { publicAnalyticsAPI } from '../../services/publicAnalytics.jsx';
 
 // Components
 import {

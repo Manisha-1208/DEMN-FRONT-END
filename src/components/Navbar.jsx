@@ -18,6 +18,7 @@ import {
   alpha,
   ButtonBase,
   useScrollTrigger,
+  keyframes,
 } from '@mui/material';
 import {
   Home as HomeIcon,
@@ -36,6 +37,7 @@ import {
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useNotifications } from '../context/NotificationContext';
 import { BACKEND_URL } from '../services/api';
 import NotificationBell from './NotificationBell';
 import EditProfileModal from './EditProfileModal';
@@ -50,16 +52,143 @@ import {
 } from './mobile';
 
 // Animations
-// const slideUpMobile = keyframes`
-//   from {
-//     transform: translateY(100%);
-//     opacity: 0;
-//   }
-//   to {
-//     transform: translateY(0);
-//     opacity: 1;
-//   }
-// `;
+const processingPulse = keyframes`
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7),
+                0 4px 20px rgba(0, 0, 0, 0.1);
+    border-color: rgba(46, 125, 50, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(46, 125, 50, 0),
+                0 4px 24px rgba(46, 125, 50, 0.3);
+    border-color: rgba(46, 125, 50, 1);
+  }
+`;
+
+// Wave animations - traveling wave effect around border
+const successWave = keyframes`
+  0% {
+    box-shadow:
+      0 -2px 8px rgba(46, 125, 50, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  25% {
+    box-shadow:
+      2px 0 8px rgba(46, 125, 50, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    box-shadow:
+      0 2px 8px rgba(46, 125, 50, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  75% {
+    box-shadow:
+      -2px 0 8px rgba(46, 125, 50, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  100% {
+    box-shadow:
+      0 -2px 8px rgba(46, 125, 50, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+`;
+
+const errorWave = keyframes`
+  0% {
+    box-shadow:
+      0 -2px 8px rgba(211, 47, 47, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  25% {
+    box-shadow:
+      2px 0 8px rgba(211, 47, 47, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    box-shadow:
+      0 2px 8px rgba(211, 47, 47, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  75% {
+    box-shadow:
+      -2px 0 8px rgba(211, 47, 47, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  100% {
+    box-shadow:
+      0 -2px 8px rgba(211, 47, 47, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+`;
+
+const warningWave = keyframes`
+  0% {
+    box-shadow:
+      0 -2px 8px rgba(237, 108, 2, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  25% {
+    box-shadow:
+      2px 0 8px rgba(237, 108, 2, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    box-shadow:
+      0 2px 8px rgba(237, 108, 2, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  75% {
+    box-shadow:
+      -2px 0 8px rgba(237, 108, 2, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  100% {
+    box-shadow:
+      0 -2px 8px rgba(237, 108, 2, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+`;
+
+const infoWave = keyframes`
+  0% {
+    box-shadow:
+      0 -2px 8px rgba(2, 136, 209, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  25% {
+    box-shadow:
+      2px 0 8px rgba(2, 136, 209, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    box-shadow:
+      0 2px 8px rgba(2, 136, 209, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  75% {
+    box-shadow:
+      -2px 0 8px rgba(2, 136, 209, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  100% {
+    box-shadow:
+      0 -2px 8px rgba(2, 136, 209, 0.8),
+      0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+`;
+
+const progressGlow = keyframes`
+  0% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
+`;
 
 // Styled components
 const StyledIconButton = styled(IconButton, {
@@ -179,8 +308,52 @@ const StyledBrandIcon = styled('img')(({ theme }) => ({
 }));
 
 const StyledMobileNav = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'isVisible',
-})(({ theme, isVisible }) => ({
+  shouldForwardProp: (prop) =>
+    prop !== 'isVisible' &&
+    prop !== 'isProcessing' &&
+    prop !== 'progress' &&
+    prop !== 'notificationType',
+})(({ theme, isVisible, isProcessing, progress = 0, notificationType = null }) => {
+  // Define color scheme based on notification type
+  const getNotificationColors = () => {
+    switch (notificationType) {
+      case 'success':
+        return {
+          color: theme.palette.success.main,
+          rgb: '46, 125, 50',
+          animation: successWave,
+        };
+      case 'error':
+        return {
+          color: theme.palette.error.main,
+          rgb: '211, 47, 47',
+          animation: errorWave,
+        };
+      case 'warning':
+        return {
+          color: theme.palette.warning.main,
+          rgb: '237, 108, 2',
+          animation: warningWave,
+        };
+      case 'info':
+        return {
+          color: theme.palette.info.main,
+          rgb: '2, 136, 209',
+          animation: infoWave,
+        };
+      default:
+        return {
+          color: theme.palette.success.main,
+          rgb: '46, 125, 50',
+          animation: processingPulse,
+        };
+    }
+  };
+
+  const colors = getNotificationColors();
+  const hasNotification = isProcessing || notificationType;
+
+  return {
   display: 'flex',
   position: 'fixed',
   // Floating pill style: lifted from bottom with side margins
@@ -192,7 +365,9 @@ const StyledMobileNav = styled(Box, {
 
   // Elevated card-like appearance
   background: theme.palette.background.paper,
-  border: `1px solid ${theme.palette.divider}`,
+  border: hasNotification
+    ? `2px solid ${alpha(colors.color, 0.8)}`
+    : `1px solid ${theme.palette.divider}`,
   boxShadow: theme.palette.mode === 'dark'
     ? '0 4px 20px rgba(0, 0, 0, 0.4)'
     : '0 4px 20px rgba(0, 0, 0, 0.1)',
@@ -203,9 +378,37 @@ const StyledMobileNav = styled(Box, {
   // Compact padding for floating style
   padding: theme.spacing(1.25, 1.5),
   // GPU acceleration
-  willChange: 'transform',
+  willChange: 'transform, box-shadow, border-color',
   transform: isVisible ? 'translateZ(0)' : 'translateY(120%)',
-  transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.3s ease',
+
+  // Notification animation - wave travels around border
+  ...(hasNotification && {
+    animation: `${colors.animation} ${isProcessing ? '2s' : '1.5s'} linear ${isProcessing ? 'infinite' : '2'}`,
+  }),
+
+  // Progress indicator overlay (only for processing)
+  '&::before': isProcessing ? {
+    content: '""',
+    position: 'absolute',
+    top: -2,
+    left: -2,
+    right: -2,
+    bottom: -2,
+    borderRadius: theme.spacing(3),
+    padding: '2px',
+    background: `linear-gradient(90deg,
+      ${alpha(colors.color, 0.8)} 0%,
+      ${alpha(colors.color, 0.8)} ${progress}%,
+      transparent ${progress}%,
+      transparent 100%)`,
+    WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+    WebkitMaskComposite: 'xor',
+    maskComposite: 'exclude',
+    animation: `${progressGlow} 1.5s ease-in-out infinite`,
+    pointerEvents: 'none',
+  } : {},
+
   [theme.breakpoints.up('md')]: {
     display: 'none !important',
   },
@@ -219,7 +422,8 @@ const StyledMobileNav = styled(Box, {
     background: theme.palette.background.paper,
     borderTop: `1px solid ${alpha(theme.palette.divider, 0.4)}`,
   },
-}));
+};
+});
 
 const MobileNavButton = styled(ButtonBase)(({ theme }) => ({
   flex: 1,
@@ -260,6 +464,7 @@ const MOBILE_BOTTOM_NAV_HEIGHT = 72; // Floating pill nav: ~48px inner height + 
 const Navbar = () => {
   const { isAuthenticated, user, logout, updateUser } = useAuth();
   const { isDarkMode, toggleTheme } = useTheme();
+  const { isProcessing, processingProgress, mobileNotification } = useNotifications();
   const navigate = useNavigate();
   const [forcedVisibility, setForcedVisibility] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -282,20 +487,31 @@ const Navbar = () => {
       }
 
       let currentScroll = 0;
+      let scrollHeight = 0;
+      let clientHeight = 0;
+
       if (activeTarget === scrollTarget && scrollTarget) {
         currentScroll = scrollTarget.scrollY ?? scrollTarget.pageYOffset ?? 0;
+        scrollHeight = document.documentElement.scrollHeight;
+        clientHeight = scrollTarget.innerHeight;
       } else {
         currentScroll = activeTarget.scrollTop
           ?? activeTarget.pageYOffset
           ?? activeTarget.ownerDocument?.documentElement?.scrollTop
           ?? 0;
+        scrollHeight = activeTarget.scrollHeight || document.documentElement.scrollHeight;
+        clientHeight = activeTarget.clientHeight || scrollTarget?.innerHeight || 0;
       }
 
       const lastScroll = lastScrollPosition.current;
       lastScrollPosition.current = currentScroll;
 
-      // Avoid jitter when scroll delta is negligible
-      if (Math.abs(currentScroll - lastScroll) < 2) {
+      // Calculate if near bottom (within 100px of bottom)
+      const isNearBottom = (scrollHeight - currentScroll - clientHeight) < 100;
+
+      // Avoid jitter when scroll delta is negligible - increased threshold for smoother UX
+      // Higher threshold (5px) prevents excessive re-renders on touch scrolling
+      if (Math.abs(currentScroll - lastScroll) < 5) {
         return previousHideState.current;
       }
 
@@ -305,12 +521,19 @@ const Navbar = () => {
         return false;
       }
 
-      // Scrolling up should reveal nav
+      // Scrolling up
       if (currentScroll < lastScroll) {
+        // If near bottom and scrolling up, HIDE nav (user trying to access bottom content)
+        if (isNearBottom) {
+          previousHideState.current = true;
+          return true;
+        }
+        // Otherwise, show nav when scrolling up
         previousHideState.current = false;
         return false;
       }
 
+      // Scrolling down - hide nav after threshold
       const shouldHide = currentScroll > lastScroll && currentScroll > 80;
       previousHideState.current = shouldHide;
       return shouldHide;
@@ -864,7 +1087,14 @@ const Navbar = () => {
 
       {/* Mobile Bottom Navigation */}
       {isAuthenticated && (
-        <StyledMobileNav role="navigation" aria-label="Primary" isVisible={resolvedVisibility}>
+        <StyledMobileNav
+          role="navigation"
+          aria-label="Primary"
+          isVisible={resolvedVisibility}
+          isProcessing={isProcessing}
+          progress={processingProgress}
+          notificationType={mobileNotification?.severity}
+        >
           {mobileNavItems.map((item) => {
             const isAction = item.action === 'sheet';
             const Component = isAction ? 'button' : NavLink;

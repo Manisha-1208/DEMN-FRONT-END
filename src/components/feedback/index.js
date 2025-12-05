@@ -9,18 +9,17 @@ export { default as EmptyState } from './EmptyState';
 export { default as ProcessingTracker } from './ProcessingTracker';
 export { default as ErrorBoundary } from './ErrorBoundary';
 
-// Skeleton exports - Pixel-perfect layouts to eliminate CLS
+// Skeleton exports - Pixel-perfect page skeletons to prevent CLS
 export {
-  SkeletonAnalyticsDashboard,
-  SkeletonReportList,
-  SkeletonFactCheckDashboard,
-  SkeletonFeed,
   SkeletonPostCard,
+  SkeletonFeed,
   SkeletonExplore,
   SkeletonProfile,
-  SkeletonText,
-  SkeletonNotifications,
-  SkeletonSettings,
-  SkeletonCreateContent,
   SkeletonReels,
+  SkeletonAnalyticsDashboard,
+  SkeletonFactCheckDashboard,
+  SkeletonCreateContent,
+  SkeletonReportList,
+  MediaSkeleton,
+  MediaErrorFallback,
 } from './Skeleton';

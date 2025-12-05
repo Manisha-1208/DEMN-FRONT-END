@@ -113,7 +113,7 @@ const Profile = () => {
     }
   });
 
-  const posts = postsData?.pages?.flatMap((page) => page?.posts || []) || [];
+  const posts = useMemo(() => postsData?.pages?.flatMap((page) => page?.posts || []) || [], [postsData]);
 
   // 3. Fetch User Reels with pagination
   const {
@@ -139,7 +139,7 @@ const Profile = () => {
     }
   });
 
-  const reels = reelsData?.pages?.flatMap((page) => page?.reels || []) || [];
+  const reels = useMemo(() => reelsData?.pages?.flatMap((page) => page?.reels || []) || [], [reelsData]);
 
   // Mutation for Profile Picture
   const uploadPictureMutation = useMutation({
@@ -192,7 +192,6 @@ const Profile = () => {
     window.addEventListener('content-processing-complete', handleContentComplete);
     return () => window.removeEventListener('content-processing-complete', handleContentComplete);
   }, [queryClient, username]);
-
 
   // --- HANDLERS ---
 
