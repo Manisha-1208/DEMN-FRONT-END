@@ -24,7 +24,7 @@ import {
 } from "@mui/material";
 import PropTypes from "prop-types";
 import { memo, useCallback, useMemo, useState } from "react";
-import { MobileBottomSheet } from "../mobile";
+import { MobileBottomSheet, mobileFactCheckStyles } from "../mobile";
 
 // ==================== URL UTILITIES (Gemini Grounding Support) ====================
 
@@ -209,7 +209,7 @@ const ReaderControls = memo(({ fontLevel, onFontChange, themeColors }) => (
 ReaderControls.displayName = "ReaderControls";
 
 // ==================== SOURCE CHIP COMPONENT ====================
-const SourceChip = memo(({ source, themeColors }) => {
+const SourceChip = memo(({ source, themeColors, isMobile = false }) => {
 	const { name, url, hasValidUrl } = source;
 
 	// Clickable link version
@@ -220,7 +220,13 @@ const SourceChip = memo(({ source, themeColors }) => {
 				target="_blank"
 				rel="noopener noreferrer"
 				underline="none"
-				sx={{
+				sx={isMobile ? {
+					...mobileFactCheckStyles.sourceItem,
+					display: "flex",
+					alignItems: "center",
+					gap: 1,
+					textDecoration: "none",
+				} : {
 					display: "inline-flex",
 					alignItems: "center",
 					gap: 0.5,
@@ -244,10 +250,10 @@ const SourceChip = memo(({ source, themeColors }) => {
 					"&:active": { transform: "translateY(0)" },
 				}}
 			>
-				<LinkIcon sx={{ fontSize: 14 }} />
+				<LinkIcon sx={isMobile ? mobileFactCheckStyles.sourceIcon : { fontSize: 14 }} />
 				<Box
 					component="span"
-					sx={{
+					sx={isMobile ? mobileFactCheckStyles.sourceLink : {
 						maxWidth: 200,
 						overflow: "hidden",
 						textOverflow: "ellipsis",
@@ -256,7 +262,11 @@ const SourceChip = memo(({ source, themeColors }) => {
 				>
 					{name}
 				</Box>
-				<OpenInNewIcon sx={{ fontSize: 12, opacity: 0.7, ml: 0.25 }} />
+				{isMobile ? (
+					<OpenInNewIcon sx={mobileFactCheckStyles.sourceChevron} />
+				) : (
+					<OpenInNewIcon sx={{ fontSize: 12, opacity: 0.7, ml: 0.25 }} />
+				)}
 			</Link>
 		);
 	}
@@ -298,7 +308,7 @@ const SourceChip = memo(({ source, themeColors }) => {
 SourceChip.displayName = "SourceChip";
 
 // ==================== VERIFICATION RESULT ITEM ====================
-const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, isLast }) => {
+const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, isLast, isMobile = false }) => {
 	const isMismatch = !result.verification;
 
 	// Process sources with URL extraction
@@ -308,7 +318,13 @@ const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, is
 	);
 
 	return (
-		<Box component="article" sx={{ mb: isLast ? 0 : { xs: 5, sm: 8 } }}>
+		<Box 
+			component="article" 
+			sx={{ 
+				mb: isLast ? 0 : (isMobile ? 3 : 8),
+				...(isMobile && mobileFactCheckStyles.analysisSection)
+			}}
+		>
 			{/* Claim Section */}
 			<Box sx={{ mb: 3, position: "relative" }}>
 				<FormatQuoteIcon
@@ -323,7 +339,10 @@ const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, is
 				/>
 				<Typography
 					component="h3"
-					sx={{
+					sx={isMobile ? {
+						...mobileFactCheckStyles.claimText,
+						fontSize: fontConfig.h3,
+					} : {
 						fontSize: fontConfig.h3,
 						fontWeight: 700,
 						color: themeColors.text,
@@ -379,14 +398,20 @@ const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, is
 
 			{/* Analysis Body */}
 			<Box
-				sx={{
+				sx={isMobile ? {
+					...mobileFactCheckStyles.analysisCard,
+					borderLeft: `3px solid ${isMismatch ? muiTheme.palette.error.main : muiTheme.palette.success.main}`,
+				} : {
 					pl: { xs: 2, sm: 3 },
 					borderLeft: `3px solid ${isMismatch ? muiTheme.palette.error.main : muiTheme.palette.success.main}`,
 				}}
 			>
 				{/* Key Finding */}
 				<Box
-					sx={{
+					sx={isMobile ? {
+						...mobileFactCheckStyles.verdictBox,
+						className: isMismatch ? "verdict-false" : "verdict-true",
+					} : {
 						bgcolor: themeColors.paper,
 						p: { xs: 2.5, sm: 3 },
 						borderRadius: 3,
@@ -409,7 +434,10 @@ const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, is
 				>
 					<Typography
 						variant="subtitle2"
-						sx={{
+						sx={isMobile ? {
+							...mobileFactCheckStyles.verdictLabel,
+							color: isMismatch ? muiTheme.palette.error.main : muiTheme.palette.success.main,
+						} : {
 							color: isMismatch ? muiTheme.palette.error.main : muiTheme.palette.success.main,
 							fontWeight: 700,
 							letterSpacing: "0.08em",
@@ -422,7 +450,11 @@ const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, is
 						{isMismatch ? "⚠️ Issue Detected" : "✓ Key Finding"}
 					</Typography>
 					<Typography
-						sx={{
+						sx={isMobile ? {
+							...mobileFactCheckStyles.analysisText,
+							fontSize: fontConfig.body,
+							lineHeight: fontConfig.height,
+						} : {
 							fontSize: fontConfig.body,
 							fontWeight: 500,
 							color: themeColors.text,
@@ -454,10 +486,10 @@ const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, is
 
 				{/* Sources - with improved URL handling */}
 				{!isMismatch && processedSources.length > 0 && (
-					<Box sx={{ mt: 3, pt: 2.5, borderTop: `1px dashed ${themeColors.border}` }}>
+					<Box sx={isMobile ? mobileFactCheckStyles.sourcesSection : { mt: 3, pt: 2.5, borderTop: `1px dashed ${themeColors.border}` }}>
 						<Typography
 							variant="caption"
-							sx={{
+							sx={isMobile ? mobileFactCheckStyles.sourcesSectionTitle : {
 								color: themeColors.textSecondary,
 								fontWeight: 700,
 								textTransform: "uppercase",
@@ -469,12 +501,17 @@ const VerificationResult = memo(({ result, fontConfig, themeColors, muiTheme, is
 								letterSpacing: "0.1em",
 							}}
 						>
-							<LinkIcon sx={{ fontSize: 14 }} />
+							<LinkIcon sx={isMobile ? mobileFactCheckStyles.sourceIcon : { fontSize: 14 }} />
 							Sources ({processedSources.filter(s => s.hasValidUrl).length} clickable)
 						</Typography>
-						<Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+						<Box sx={isMobile ? mobileFactCheckStyles.sourcesList : { display: "flex", flexWrap: "wrap", gap: 1.5 }}>
 							{processedSources.map((source) => (
-								<SourceChip key={source.id} source={source} themeColors={themeColors} />
+								<SourceChip 
+									key={source.id} 
+									source={source} 
+									themeColors={themeColors}
+									isMobile={isMobile}
+								/>
 							))}
 						</Box>
 					</Box>
@@ -540,7 +577,12 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
 	const FactCheckContent = () => (
 		<Box sx={{ bgcolor: themeColors.bg, color: themeColors.text, minHeight: "100%" }}>
 			{factCheck ? (
-				<Box sx={{ maxWidth: 720, mx: "auto", px: { xs: 2, sm: 3 }, py: { xs: 3, sm: 5 } }}>
+				<Box sx={{ 
+					maxWidth: 720, 
+					mx: "auto", 
+					px: isMobile ? 2 : 3, 
+					py: isMobile ? 2.5 : 5 
+				}}>
 					{/* Verdict Banner */}
 					<Box sx={{ mb: { xs: 4, sm: 6 }, textAlign: "center" }}>
 						<Box sx={{ display: "inline-flex", mb: 2 }}>
@@ -570,6 +612,7 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
 							themeColors={themeColors}
 							muiTheme={muiTheme}
 							isLast={idx === factCheck.verification_results.length - 1}
+							isMobile={isMobile}
 						/>
 					))}
 				</Box>
@@ -590,7 +633,7 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
 				open={isOpen}
 				onClose={onClose}
 				title="Fact-Check"
-				titleIcon={<AIIcon sx={{ fontSize: 20, color: themeColors.accent }} />}
+				titleIcon={<AIIcon sx={mobileFactCheckStyles.headerIcon} />}
 				fullHeight
 				showCloseButton={false}
 				showHeader={false}
@@ -603,30 +646,9 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
 				}}
 				contentSx={{ p: 0, display: "flex", flexDirection: "column" }}
 			>
-				<Box
-					sx={{
-						display: "flex",
-						alignItems: "center",
-						justifyContent: "space-between",
-						px: 2.5,
-						py: 2,
-						borderBottom: `1px solid ${themeColors.border}`,
-						bgcolor: themeColors.bg,
-						flexShrink: 0,
-					}}
-				>
-					<Typography
-						sx={{
-							fontWeight: 700,
-							fontSize: "1.125rem",
-							display: "flex",
-							alignItems: "center",
-							gap: 1,
-							color: themeColors.text,
-							letterSpacing: "-0.02em",
-						}}
-					>
-						<AIIcon sx={{ fontSize: 20, color: themeColors.accent }} />
+				<Box sx={mobileFactCheckStyles.header}>
+					<Typography sx={mobileFactCheckStyles.headerTitle}>
+						<AIIcon sx={mobileFactCheckStyles.headerIcon} />
 						Fact-Check Report
 					</Typography>
 					<ReaderControls
@@ -635,14 +657,7 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
 						themeColors={themeColors}
 					/>
 				</Box>
-				<Box
-					sx={{
-						flex: 1,
-						overflow: "auto",
-						WebkitOverflowScrolling: "touch",
-						bgcolor: themeColors.bg,
-					}}
-				>
+				<Box sx={mobileFactCheckStyles.content}>
 					<FactCheckContent />
 				</Box>
 			</MobileBottomSheet>

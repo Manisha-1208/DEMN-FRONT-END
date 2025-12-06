@@ -22,10 +22,6 @@ export {
 } from "./styles/DeleteConfirmModalStyles";
 export { mobileFactCheckStyles } from "./styles/FactCheckModalStyles";
 export {
-	feedCreateSheetConfig,
-	mobileFeedCreateStyles,
-} from "./styles/FeedCreateStyles";
-export {
 	mobileNavbarActionsStyles,
 	navbarActionsSheetConfig,
 } from "./styles/NavbarActionsStyles";

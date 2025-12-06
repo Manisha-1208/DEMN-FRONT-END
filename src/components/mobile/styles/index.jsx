@@ -7,7 +7,6 @@
 export * from "./CommentSectionStyles";
 export * from "./DeleteConfirmModalStyles";
 export * from "./FactCheckModalStyles";
-export * from "./FeedCreateStyles";
 export * from "./NavbarActionsStyles";
 export * from "./PostOptionsModalStyles";
 export * from "./typography";
