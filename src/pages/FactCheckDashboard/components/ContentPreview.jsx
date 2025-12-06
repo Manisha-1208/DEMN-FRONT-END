@@ -25,30 +25,20 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 	const isDark = theme.palette.mode === "dark";
 	const [imageLoaded, setImageLoaded] = useState(false);
 
-	// Memoize computed values
 	const hasMedia = useMemo(
-		() =>
-			(type === "post" && content?.image_url) ||
-			(type === "reel" && content?.video_url),
-		[type, content?.image_url, content?.video_url],
+		() => (type === "post" && content?.image_url) || (type === "reel" && content?.video_url),
+		[type, content?.image_url, content?.video_url]
 	);
 	const hasCaption = useMemo(() => !!content?.caption, [content?.caption]);
-	const hasExtractedText = useMemo(
-		() => !!factCheck?.extracted_text,
-		[factCheck?.extracted_text],
+	const hasExtractedText = useMemo(() => !!factCheck?.extracted_text, [factCheck?.extracted_text]);
+
+	const mediaUrl = useMemo(
+		() => type === "post" ? `${BACKEND_URL}${content?.image_url}` : `${BACKEND_URL}${content?.video_url}`,
+		[type, content?.image_url, content?.video_url]
 	);
 
-	const handleImageLoad = useCallback(() => {
-		setImageLoaded(true);
-	}, []);
-
-	const handleFullscreen = useCallback(() => {
-		const mediaUrl =
-			type === "post"
-				? `${BACKEND_URL}${content.image_url}`
-				: `${BACKEND_URL}${content.video_url}`;
-		window.open(mediaUrl, "_blank");
-	}, [type, content?.image_url, content?.video_url]);
+	const handleImageLoad = useCallback(() => setImageLoaded(true), []);
+	const handleFullscreen = useCallback(() => window.open(mediaUrl, "_blank"), [mediaUrl]);
 
 	return (
 		<Card
@@ -64,7 +54,6 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 					: `0 8px 32px ${alpha(theme.palette.primary.main, 0.08)}, 0 2px 8px ${alpha("#000", 0.04)}`,
 				position: { md: "sticky" },
 				top: { md: "24px" },
-				// Reduced backdrop filter and optimized transitions
 				backdropFilter: { md: "blur(8px)" },
 				transition: "box-shadow 0.2s ease",
 				willChange: "box-shadow",
@@ -76,12 +65,7 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 			}}
 		>
 			{/* Header */}
-			<Stack
-				direction="row"
-				alignItems="center"
-				justifyContent="space-between"
-				sx={{ marginBottom: 2.5 }}
-			>
+			<Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2.5 }}>
 				<Stack direction="row" alignItems="center" spacing={1.5}>
 					<Box
 						sx={{
@@ -101,14 +85,7 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 						)}
 					</Box>
 					<Box>
-						<Typography
-							variant="h6"
-							sx={{
-								fontSize: { xs: "1rem", md: "1.125rem" },
-								fontWeight: 700,
-								lineHeight: 1.3,
-							}}
-						>
+						<Typography variant="h6" sx={{ fontSize: { xs: "1rem", md: "1.125rem" }, fontWeight: 700, lineHeight: 1.3 }}>
 							Your Content
 						</Typography>
 						<Typography variant="caption" color="text.secondary">
@@ -137,9 +114,7 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 						borderRadius: 3,
 						overflow: "hidden",
 						marginBottom: hasCaption || hasExtractedText ? 2.5 : 0,
-						bgcolor: isDark
-							? alpha("#000", 0.3)
-							: alpha(theme.palette.grey[100], 0.5),
+						bgcolor: isDark ? alpha("#000", 0.3) : alpha(theme.palette.grey[100], 0.5),
 						border: `1px solid ${alpha(theme.palette.divider, 0.2)}`,
 						"&::before": {
 							content: '""',
@@ -156,7 +131,7 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 						<>
 							<Box
 								component="img"
-								src={`${BACKEND_URL}${content.image_url}`}
+								src={mediaUrl}
 								alt="Post content"
 								onLoad={handleImageLoad}
 								loading="lazy"
@@ -192,7 +167,7 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 					{type === "reel" && content?.video_url && (
 						<Box
 							component="video"
-							src={`${BACKEND_URL}${content.video_url}`}
+							src={mediaUrl}
 							controls
 							sx={{
 								width: "100%",
@@ -204,7 +179,6 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 						/>
 					)}
 
-					{/* Fullscreen button */}
 					<Tooltip title="View full size">
 						<IconButton
 							size="small"
@@ -217,9 +191,7 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 								bgcolor: alpha("#000", 0.5),
 								backdropFilter: "blur(10px)",
 								color: "white",
-								"&:hover": {
-									bgcolor: alpha("#000", 0.7),
-								},
+								"&:hover": { bgcolor: alpha("#000", 0.7) },
 							}}
 						>
 							<FullscreenIcon sx={{ fontSize: 18 }} />
@@ -241,36 +213,16 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 						marginBottom: hasExtractedText ? 2 : 0,
 					}}
 				>
-					<Stack
-						direction="row"
-						alignItems="center"
-						spacing={1}
-						sx={{ marginBottom: 1.5 }}
-					>
-						<QuoteIcon
-							sx={{ fontSize: 18, color: "primary.main", opacity: 0.7 }}
-						/>
+					<Stack direction="row" alignItems="center" spacing={1} sx={{ marginBottom: 1.5 }}>
+						<QuoteIcon sx={{ fontSize: 18, color: "primary.main", opacity: 0.7 }} />
 						<Typography
 							variant="caption"
-							sx={{
-								fontWeight: 700,
-								letterSpacing: "1px",
-								color: "text.secondary",
-								textTransform: "uppercase",
-							}}
+							sx={{ fontWeight: 700, letterSpacing: "1px", color: "text.secondary", textTransform: "uppercase" }}
 						>
 							Caption
 						</Typography>
 					</Stack>
-					<Typography
-						sx={{
-							fontSize: "0.9375rem",
-							lineHeight: 1.7,
-							color: "text.primary",
-							whiteSpace: "pre-wrap",
-							fontStyle: "italic",
-						}}
-					>
+					<Typography sx={{ fontSize: "0.9375rem", lineHeight: 1.7, color: "text.primary", whiteSpace: "pre-wrap", fontStyle: "italic" }}>
 						&quot;{content.caption}&quot;
 					</Typography>
 				</Box>
@@ -288,21 +240,11 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 						border: `1px solid ${alpha(theme.palette.info.main, 0.15)}`,
 					}}
 				>
-					<Stack
-						direction="row"
-						alignItems="center"
-						spacing={1}
-						sx={{ marginBottom: 1.5 }}
-					>
+					<Stack direction="row" alignItems="center" spacing={1} sx={{ marginBottom: 1.5 }}>
 						<TextIcon sx={{ fontSize: 18, color: "info.main" }} />
 						<Typography
 							variant="caption"
-							sx={{
-								fontWeight: 700,
-								letterSpacing: "1px",
-								color: "text.secondary",
-								textTransform: "uppercase",
-							}}
+							sx={{ fontWeight: 700, letterSpacing: "1px", color: "text.secondary", textTransform: "uppercase" }}
 						>
 							Extracted Text (OCR)
 						</Typography>
@@ -318,12 +260,7 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 							border: `1px dashed ${alpha(theme.palette.divider, 0.3)}`,
 						}}
 					>
-						<TruncatedText
-							text={factCheck.extracted_text}
-							maxLength={200}
-							title="Extracted Text"
-							showInModal={showInModal}
-						/>
+						<TruncatedText text={factCheck.extracted_text} maxLength={200} title="Extracted Text" showInModal={showInModal} />
 					</Box>
 				</Box>
 			)}
@@ -339,9 +276,7 @@ const ContentPreview = ({ type, content, factCheck, showInModal }) => {
 						border: `1px dashed ${alpha(theme.palette.warning.main, 0.3)}`,
 					}}
 				>
-					<Typography color="text.secondary">
-						No preview content available
-					</Typography>
+					<Typography color="text.secondary">No preview content available</Typography>
 				</Box>
 			)}
 		</Card>

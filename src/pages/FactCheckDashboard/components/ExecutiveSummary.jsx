@@ -17,60 +17,120 @@ import {
 	useTheme,
 } from "@mui/material";
 import { memo, useMemo } from "react";
-import {
-	calculateRiskScore,
-	renderVerificationBadge,
-} from "../utils/helpers.jsx";
+import { calculateRiskScore, renderVerificationBadge } from "../utils/helpers.jsx";
+
+// Memoized circular progress component
+const RiskCircle = memo(({ score, color, theme }) => {
+	const circumference = 2 * Math.PI * 35;
+	const offset = circumference - (score / 100) * circumference;
+
+	return (
+		<Box sx={{ position: "relative", width: 80, height: 80 }}>
+			<svg width="80" height="80" style={{ transform: "rotate(-90deg)" }}>
+				<circle
+					cx="40"
+					cy="40"
+					r="35"
+					fill="none"
+					stroke={alpha(theme.palette.divider, 0.3)}
+					strokeWidth="8"
+				/>
+				<circle
+					cx="40"
+					cy="40"
+					r="35"
+					fill="none"
+					stroke={color}
+					strokeWidth="8"
+					strokeDasharray={circumference}
+					strokeDashoffset={offset}
+					strokeLinecap="round"
+					style={{ transition: "stroke-dashoffset 1s ease-out" }}
+				/>
+			</svg>
+			<Box
+				sx={{
+					position: "absolute",
+					top: "50%",
+					left: "50%",
+					transform: "translate(-50%, -50%)",
+					textAlign: "center",
+				}}
+			>
+				<Typography variant="h5" sx={{ fontWeight: 800, color, lineHeight: 1 }}>
+					{score}
+				</Typography>
+			</Box>
+		</Box>
+	);
+});
+
+RiskCircle.displayName = "RiskCircle";
+
+// Memoized stat card component
+const StatCard = memo(({ children, borderColor, theme, isDark }) => (
+	<Card
+		sx={{
+			padding: { xs: 2.5, md: 3 },
+			background: isDark
+				? `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.8)} 0%, ${alpha(theme.palette.background.default, 0.6)} 100%)`
+				: `linear-gradient(145deg, #fff 0%, ${alpha(theme.palette.grey[50], 0.8)} 100%)`,
+			border: `1px solid ${alpha(borderColor, 0.2)}`,
+			borderRadius: 3,
+			transition: "transform 0.2s ease, box-shadow 0.2s ease",
+			"&:hover": {
+				transform: "translateY(-4px)",
+				boxShadow: `0 12px 24px ${alpha(borderColor, 0.15)}`,
+			},
+		}}
+	>
+		{children}
+	</Card>
+));
+
+StatCard.displayName = "StatCard";
 
 const ExecutiveSummary = ({ factCheck }) => {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === "dark";
 
-	// Memoize expensive calculations
 	const riskScore = useMemo(() => calculateRiskScore(factCheck), [factCheck]);
 
-	// Memoize risk color calculation
 	const riskColorValue = useMemo(() => {
 		const [palette, shade] = riskScore.color.split(".");
-		return (
-			theme.palette[palette]?.[shade] ||
-			theme.palette[palette]?.main ||
-			riskScore.color
-		);
+		return theme.palette[palette]?.[shade] || theme.palette[palette]?.main || riskScore.color;
 	}, [riskScore.color, theme]);
 
-	// Memoize claim calculations
 	const { totalClaims, verifiedClaims, disputedClaims } = useMemo(() => {
 		const results = factCheck.verification_results || [];
 		return {
 			totalClaims: results.length,
-			verifiedClaims: results.filter(
-				(r) => r.verification?.status === "verified",
-			).length,
-			disputedClaims: results.filter(
-				(r) => r.verification?.status === "disputed" || r.issue,
-			).length,
+			verifiedClaims: results.filter((r) => r.verification?.status === "verified").length,
+			disputedClaims: results.filter((r) => r.verification?.status === "disputed" || r.issue).length,
 		};
 	}, [factCheck.verification_results]);
 
 	const summaryMessage = useMemo(() => {
-		if (factCheck.status === "verified") {
-			return "Excellent! Your content has passed verification and is ready to publish.";
-		} else if (
-			factCheck.status === "disputed" ||
-			factCheck.status === "context_mismatch"
-		) {
-			return "We found some issues that need your attention. Please review the detailed findings below.";
-		} else if (
-			factCheck.status === "no_claims" ||
-			factCheck.status === "not_applicable"
-		) {
-			return "No factual claims detected in your content. You're good to publish!";
-		}
+		const { status } = factCheck;
+		if (status === "verified") return "Excellent! Your content has passed verification and is ready to publish.";
+		if (status === "disputed" || status === "context_mismatch") return "We found some issues that need your attention. Please review the detailed findings below.";
+		if (status === "no_claims" || status === "not_applicable") return "No factual claims detected in your content. You're good to publish!";
 		return "Please review the verification report below before publishing your content.";
 	}, [factCheck.status]);
 
-	// Calculate circular progress for risk score
+	const headerGradient = useMemo(() => {
+		const { status } = factCheck;
+		if (status === "verified" || status === "no_claims" || status === "not_applicable") {
+			return `linear-gradient(90deg, ${theme.palette.success.main}, ${theme.palette.success.light})`;
+		}
+		if (status === "disputed" || status === "context_mismatch") {
+			return `linear-gradient(90deg, ${theme.palette.error.main}, ${theme.palette.warning.main})`;
+		}
+		return `linear-gradient(90deg, ${theme.palette.warning.main}, ${theme.palette.info.main})`;
+	}, [factCheck.status, theme]);
+
+	const editSuggestionsCount = factCheck.edit_suggestions?.length || 0;
+	const hasEditSuggestions = editSuggestionsCount > 0;
 
 	return (
 		<Card
@@ -85,7 +145,6 @@ const ExecutiveSummary = ({ factCheck }) => {
 				boxShadow: isDark
 					? `0 8px 32px ${alpha("#000", 0.3)}, inset 0 1px 0 ${alpha("#fff", 0.05)}`
 					: `0 8px 32px ${alpha(theme.palette.primary.main, 0.08)}, 0 2px 8px ${alpha("#000", 0.04)}`,
-				// Reduced backdrop filter for better performance
 				backdropFilter: "blur(8px)",
 				position: "relative",
 				overflow: "hidden",
@@ -96,15 +155,7 @@ const ExecutiveSummary = ({ factCheck }) => {
 					left: 0,
 					right: 0,
 					height: "4px",
-					background:
-						factCheck.status === "verified" ||
-						factCheck.status === "no_claims" ||
-						factCheck.status === "not_applicable"
-							? `linear-gradient(90deg, ${theme.palette.success.main}, ${theme.palette.success.light})`
-							: factCheck.status === "disputed" ||
-									factCheck.status === "context_mismatch"
-								? `linear-gradient(90deg, ${theme.palette.error.main}, ${theme.palette.warning.main})`
-								: `linear-gradient(90deg, ${theme.palette.warning.main}, ${theme.palette.info.main})`,
+					background: headerGradient,
 				},
 			}}
 		>
@@ -149,11 +200,7 @@ const ExecutiveSummary = ({ factCheck }) => {
 						>
 							Executive Summary
 						</Typography>
-						<Typography
-							variant="body2"
-							color="text.secondary"
-							sx={{ maxWidth: "400px", lineHeight: 1.5 }}
-						>
+						<Typography variant="body2" color="text.secondary" sx={{ maxWidth: "400px", lineHeight: 1.5 }}>
 							{summaryMessage}
 						</Typography>
 					</Box>
@@ -171,109 +218,20 @@ const ExecutiveSummary = ({ factCheck }) => {
 				}}
 			>
 				{/* Risk Score Card */}
-				<Card
-					sx={{
-						padding: { xs: 2.5, md: 3 },
-						background: isDark
-							? `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.8)} 0%, ${alpha(theme.palette.background.default, 0.6)} 100%)`
-							: `linear-gradient(145deg, #fff 0%, ${alpha(theme.palette.grey[50], 0.8)} 100%)`,
-						border: `1px solid ${alpha(riskColorValue, 0.3)}`,
-						borderRadius: 3,
-						position: "relative",
-						overflow: "hidden",
-						transition: "all 0.3s ease",
-						"&:hover": {
-							transform: "translateY(-4px)",
-							boxShadow: `0 12px 24px ${alpha(theme.palette.primary.main, 0.15)}`,
-						},
-					}}
-				>
-					<Stack
-						direction="row"
-						alignItems="center"
-						spacing={1}
-						sx={{ marginBottom: 2 }}
-					>
+				<StatCard borderColor={riskColorValue} theme={theme} isDark={isDark}>
+					<Stack direction="row" alignItems="center" spacing={1} sx={{ marginBottom: 2 }}>
 						<ShieldIcon sx={{ fontSize: 18, color: "text.secondary" }} />
 						<Typography
 							variant="caption"
-							sx={{
-								fontWeight: 700,
-								letterSpacing: "1px",
-								color: "text.secondary",
-								textTransform: "uppercase",
-							}}
+							sx={{ fontWeight: 700, letterSpacing: "1px", color: "text.secondary", textTransform: "uppercase" }}
 						>
 							Risk Score
 						</Typography>
 					</Stack>
-
-					{/* Circular Progress */}
 					<Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-						<Box sx={{ position: "relative", width: 80, height: 80 }}>
-							<svg
-								width="80"
-								height="80"
-								style={{ transform: "rotate(-90deg)" }}
-							>
-								{/* Background circle */}
-								<circle
-									cx="40"
-									cy="40"
-									r="35"
-									fill="none"
-									stroke={alpha(theme.palette.divider, 0.3)}
-									strokeWidth="8"
-								/>
-								{/* Progress circle */}
-								<circle
-									cx="40"
-									cy="40"
-									r="35"
-									fill="none"
-									stroke={riskColorValue}
-									strokeWidth="8"
-									strokeDasharray={2 * Math.PI * 35}
-									strokeDashoffset={
-										2 * Math.PI * 35 -
-										(riskScore.score / 100) * 2 * Math.PI * 35
-									}
-									strokeLinecap="round"
-									style={{
-										transition: "stroke-dashoffset 1s ease-out",
-									}}
-								/>
-							</svg>
-							<Box
-								sx={{
-									position: "absolute",
-									top: "50%",
-									left: "50%",
-									transform: "translate(-50%, -50%)",
-									textAlign: "center",
-								}}
-							>
-								<Typography
-									variant="h5"
-									sx={{
-										fontWeight: 800,
-										color: riskColorValue,
-										lineHeight: 1,
-									}}
-								>
-									{riskScore.score}
-								</Typography>
-							</Box>
-						</Box>
+						<RiskCircle score={riskScore.score} color={riskColorValue} theme={theme} />
 						<Box>
-							<Typography
-								variant="body2"
-								sx={{
-									fontWeight: 700,
-									color: riskColorValue,
-									marginBottom: 0.5,
-								}}
-							>
+							<Typography variant="body2" sx={{ fontWeight: 700, color: riskColorValue, marginBottom: 0.5 }}>
 								{riskScore.label}
 							</Typography>
 							<Typography variant="caption" color="text.secondary">
@@ -281,58 +239,22 @@ const ExecutiveSummary = ({ factCheck }) => {
 							</Typography>
 						</Box>
 					</Box>
-				</Card>
+				</StatCard>
 
 				{/* Claims Analyzed Card */}
-				<Card
-					sx={{
-						padding: { xs: 2.5, md: 3 },
-						background: isDark
-							? `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.8)} 0%, ${alpha(theme.palette.background.default, 0.6)} 100%)`
-							: `linear-gradient(145deg, #fff 0%, ${alpha(theme.palette.grey[50], 0.8)} 100%)`,
-						border: `1px solid ${alpha(theme.palette.info.main, 0.2)}`,
-						borderRadius: 3,
-						position: "relative",
-						overflow: "hidden",
-						transition: "all 0.3s ease",
-						"&:hover": {
-							transform: "translateY(-4px)",
-							boxShadow: `0 12px 24px ${alpha(theme.palette.info.main, 0.15)}`,
-						},
-					}}
-				>
-					<Stack
-						direction="row"
-						alignItems="center"
-						spacing={1}
-						sx={{ marginBottom: 2 }}
-					>
+				<StatCard borderColor={theme.palette.info.main} theme={theme} isDark={isDark}>
+					<Stack direction="row" alignItems="center" spacing={1} sx={{ marginBottom: 2 }}>
 						<AnalyticsIcon sx={{ fontSize: 18, color: "text.secondary" }} />
 						<Typography
 							variant="caption"
-							sx={{
-								fontWeight: 700,
-								letterSpacing: "1px",
-								color: "text.secondary",
-								textTransform: "uppercase",
-							}}
+							sx={{ fontWeight: 700, letterSpacing: "1px", color: "text.secondary", textTransform: "uppercase" }}
 						>
 							Claims Analyzed
 						</Typography>
 					</Stack>
-
-					<Typography
-						variant="h3"
-						sx={{
-							fontWeight: 800,
-							color: "info.main",
-							marginBottom: 1.5,
-							fontSize: { xs: "2rem", md: "2.5rem" },
-						}}
-					>
+					<Typography variant="h3" sx={{ fontWeight: 800, color: "info.main", marginBottom: 1.5, fontSize: { xs: "2rem", md: "2.5rem" } }}>
 						{totalClaims}
 					</Typography>
-
 					<Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
 						<Chip
 							icon={<VerifiedIcon sx={{ fontSize: "16px !important" }} />}
@@ -363,97 +285,53 @@ const ExecutiveSummary = ({ factCheck }) => {
 							/>
 						)}
 					</Stack>
-				</Card>
+				</StatCard>
 
 				{/* AI Corrections Card */}
-				<Card
-					sx={{
-						padding: { xs: 2.5, md: 3 },
-						background: isDark
-							? `linear-gradient(145deg, ${alpha(theme.palette.background.paper, 0.8)} 0%, ${alpha(theme.palette.background.default, 0.6)} 100%)`
-							: `linear-gradient(145deg, #fff 0%, ${alpha(theme.palette.grey[50], 0.8)} 100%)`,
-						border: `1px solid ${alpha(theme.palette.warning.main, 0.2)}`,
-						borderRadius: 3,
-						position: "relative",
-						overflow: "hidden",
-						transition: "all 0.3s ease",
-						"&:hover": {
-							transform: "translateY(-4px)",
-							boxShadow: `0 12px 24px ${alpha(theme.palette.warning.main, 0.15)}`,
-						},
-					}}
-				>
-					<Stack
-						direction="row"
-						alignItems="center"
-						spacing={1}
-						sx={{ marginBottom: 2 }}
-					>
+				<StatCard borderColor={theme.palette.warning.main} theme={theme} isDark={isDark}>
+					<Stack direction="row" alignItems="center" spacing={1} sx={{ marginBottom: 2 }}>
 						<AIIcon sx={{ fontSize: 18, color: "text.secondary" }} />
 						<Typography
 							variant="caption"
-							sx={{
-								fontWeight: 700,
-								letterSpacing: "1px",
-								color: "text.secondary",
-								textTransform: "uppercase",
-							}}
+							sx={{ fontWeight: 700, letterSpacing: "1px", color: "text.secondary", textTransform: "uppercase" }}
 						>
 							AI Corrections
 						</Typography>
 					</Stack>
-
 					<Typography
 						variant="h3"
 						sx={{
 							fontWeight: 800,
-							color:
-								factCheck.edit_suggestions?.length > 0
-									? "warning.main"
-									: "success.main",
+							color: hasEditSuggestions ? "warning.main" : "success.main",
 							marginBottom: 1.5,
 							fontSize: { xs: "2rem", md: "2.5rem" },
 						}}
 					>
-						{factCheck.edit_suggestions?.length || 0}
+						{editSuggestionsCount}
 					</Typography>
-
 					<Box
 						sx={{
 							display: "flex",
 							alignItems: "center",
 							gap: 1,
 							padding: 1.5,
-							bgcolor: alpha(
-								factCheck.edit_suggestions?.length > 0
-									? theme.palette.warning.main
-									: theme.palette.success.main,
-								0.1,
-							),
+							bgcolor: alpha(hasEditSuggestions ? theme.palette.warning.main : theme.palette.success.main, 0.1),
 							borderRadius: 2,
 						}}
 					>
-						{factCheck.edit_suggestions?.length > 0 ? (
+						{hasEditSuggestions ? (
 							<TrendingIcon sx={{ fontSize: 18, color: "warning.main" }} />
 						) : (
 							<VerifiedIcon sx={{ fontSize: 18, color: "success.main" }} />
 						)}
 						<Typography
 							variant="caption"
-							sx={{
-								fontWeight: 600,
-								color:
-									factCheck.edit_suggestions?.length > 0
-										? "warning.dark"
-										: "success.dark",
-							}}
+							sx={{ fontWeight: 600, color: hasEditSuggestions ? "warning.dark" : "success.dark" }}
 						>
-							{factCheck.edit_suggestions?.length > 0
-								? "AI has suggested improvements"
-								: "No corrections needed"}
+							{hasEditSuggestions ? "AI has suggested improvements" : "No corrections needed"}
 						</Typography>
 					</Box>
-				</Card>
+				</StatCard>
 			</Box>
 		</Card>
 	);

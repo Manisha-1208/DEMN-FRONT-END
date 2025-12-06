@@ -21,10 +21,9 @@ const TextModal = ({ isOpen, onClose, title, content }) => {
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 	const isDark = theme.palette.mode === "dark";
 
-	// Memoize word count to avoid recalculating on every render
 	const wordCount = useMemo(
 		() => content?.split(/\s+/).filter(Boolean).length || 0,
-		[content],
+		[content]
 	);
 
 	return (
@@ -53,9 +52,7 @@ const TextModal = ({ isOpen, onClose, title, content }) => {
 			sx={{
 				"& .MuiBackdrop-root": {
 					backdropFilter: "blur(12px)",
-					backgroundColor: isDark
-						? alpha("#000", 0.7)
-						: alpha(theme.palette.grey[900], 0.5),
+					backgroundColor: isDark ? alpha("#000", 0.7) : alpha(theme.palette.grey[900], 0.5),
 				},
 			}}
 		>
@@ -87,14 +84,7 @@ const TextModal = ({ isOpen, onClose, title, content }) => {
 						<ArticleIcon sx={{ fontSize: 24, color: "primary.main" }} />
 					</Box>
 					<Box sx={{ flex: 1, pr: 5 }}>
-						<Typography
-							variant="h6"
-							sx={{
-								fontWeight: 700,
-								fontSize: { xs: "1.125rem", md: "1.25rem" },
-								lineHeight: 1.3,
-							}}
-						>
+						<Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: "1.125rem", md: "1.25rem" }, lineHeight: 1.3 }}>
 							{title}
 						</Typography>
 						<Typography variant="caption" color="text.secondary">
@@ -103,7 +93,6 @@ const TextModal = ({ isOpen, onClose, title, content }) => {
 					</Box>
 				</Stack>
 
-				{/* Close Button */}
 				<IconButton
 					aria-label="Close dialog"
 					onClick={onClose}
@@ -136,27 +125,19 @@ const TextModal = ({ isOpen, onClose, title, content }) => {
 					px: 3,
 					pb: 4,
 					overflowY: "auto",
-					"&::-webkit-scrollbar": {
-						width: "8px",
-					},
-					"&::-webkit-scrollbar-track": {
-						background: "transparent",
-					},
+					"&::-webkit-scrollbar": { width: "8px" },
+					"&::-webkit-scrollbar-track": { background: "transparent" },
 					"&::-webkit-scrollbar-thumb": {
 						background: alpha(theme.palette.primary.main, 0.2),
 						borderRadius: "4px",
-						"&:hover": {
-							background: alpha(theme.palette.primary.main, 0.3),
-						},
+						"&:hover": { background: alpha(theme.palette.primary.main, 0.3) },
 					},
 				}}
 			>
 				<Box
 					sx={{
 						padding: { xs: 2, md: 3 },
-						background: isDark
-							? alpha("#000", 0.2)
-							: alpha(theme.palette.grey[50], 0.5),
+						background: isDark ? alpha("#000", 0.2) : alpha(theme.palette.grey[50], 0.5),
 						borderRadius: 3,
 						border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
 						position: "relative",
@@ -178,22 +159,14 @@ const TextModal = ({ isOpen, onClose, title, content }) => {
 							lineHeight: 1.8,
 							fontSize: { xs: "0.9375rem", md: "1rem" },
 							color: "text.primary",
-							fontFamily:
-								'"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+							fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif',
 						}}
 					>
 						{content}
 					</Typography>
 				</Box>
 
-				{/* Word count */}
-				<Box
-					sx={{
-						display: "flex",
-						justifyContent: "flex-end",
-						marginTop: 2,
-					}}
-				>
+				<Box sx={{ display: "flex", justifyContent: "flex-end", marginTop: 2 }}>
 					<Typography
 						variant="caption"
 						sx={{

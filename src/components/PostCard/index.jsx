@@ -26,7 +26,7 @@ import {
 } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import PropTypes from "prop-types";
-import React, { memo, useCallback, useMemo, useRef, useState } from "react";
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useNotifications } from "../../context/NotificationContext";
@@ -337,6 +337,7 @@ const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 
 	// Refs
 	const lastTapRef = useRef(0);
 	const heartTimeoutRef = useRef(null);
+	const videoRef = useRef(null);
 
 	// Derived values
 	const isPost = type === "post";
@@ -344,6 +345,37 @@ const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 
 	const isOwnPost = user && item.author && user.id === item.author.id;
 	const isClickable = !!onClick;
 	const factCheck = item.fact_check;
+
+	// Reset media loading states when item changes (fixes remount issue)
+	useEffect(() => {
+		setImageLoaded(false);
+		setImageError(false);
+		setVideoLoaded(false);
+		setVideoError(false);
+	}, [item.id, item.type]);
+
+	// Check if video is already loaded when component mounts (fixes remount issue)
+	useEffect(() => {
+		if (!isPost && item.video_url && videoRef.current) {
+			const video = videoRef.current;
+			// Check if video is already loaded (readyState >= 2 means enough data loaded)
+			if (video.readyState >= 2) {
+				setVideoLoaded(true);
+			} else {
+				// Listen for loadeddata event
+				const handleLoadedData = () => setVideoLoaded(true);
+				const handleError = () => setVideoError(true);
+				video.addEventListener("loadeddata", handleLoadedData);
+				video.addEventListener("error", handleError);
+				// Try to load video
+				video.load();
+				return () => {
+					video.removeEventListener("loadeddata", handleLoadedData);
+					video.removeEventListener("error", handleError);
+				};
+			}
+		}
+	}, [isPost, item.video_url, item.id]);
 
 	// Memoized verification badge
 	const verificationBadge = useMemo(
@@ -626,13 +658,19 @@ const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 
 							{!videoError && (
 								<Box
 									component="video"
+									ref={videoRef}
 									src={`${BACKEND_URL}${item.video_url}`}
 									controls
 									muted
 									playsInline
 									preload="metadata"
+									key={`${item.id}-${item.type}`} // Force remount on item change
 									onLoadedData={() => setVideoLoaded(true)}
 									onError={() => setVideoError(true)}
+									onCanPlay={() => {
+										// Fallback: if loadeddata didn't fire, use canplay
+										if (!videoLoaded) setVideoLoaded(true);
+									}}
 									sx={{
 										position: "absolute",
 										top: 0,

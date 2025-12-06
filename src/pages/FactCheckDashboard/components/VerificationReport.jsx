@@ -4,6 +4,7 @@ import {
 	Cancel as DisputedIcon,
 	ExpandMore as ExpandMoreIcon,
 	Link as LinkIcon,
+	OpenInNew as OpenInNewIcon,
 	GppBad as RiskIcon,
 	Search as SearchIcon,
 	Help as UnverifiedIcon,
@@ -22,10 +23,115 @@ import {
 	Typography,
 	useTheme,
 } from "@mui/material";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { renderVerificationBadge, TruncatedText } from "../utils/helpers.jsx";
 
-// Memoize status config to avoid recreation
+// ==================== URL UTILITIES (Gemini Grounding Support) ====================
+
+const URL_REGEX = /(?:https?:\/\/)?(?:www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_+.~#?&//=]*)/gi;
+
+const normalizeUrl = (url) => {
+	if (!url || typeof url !== "string") return null;
+	let normalized = url.trim();
+	if (
+		normalized.length < 4 ||
+		normalized === "#" ||
+		normalized.startsWith("javascript:") ||
+		normalized.startsWith("mailto:") ||
+		normalized.startsWith("tel:")
+	) return null;
+	if (!normalized.startsWith("http://") && !normalized.startsWith("https://")) {
+		normalized = `https://${normalized}`;
+	}
+	try {
+		const urlObj = new URL(normalized);
+		if (!urlObj.hostname.includes(".")) return null;
+		return normalized;
+	} catch {
+		return null;
+	}
+};
+
+const extractSourceUrl = (source) => {
+	if (!source || typeof source !== "object") return null;
+	
+	// Priority: uri > url > link > href (Gemini uses 'uri')
+	const urlFields = ["uri", "url", "link", "href", "web_uri", "source_url"];
+	for (const field of urlFields) {
+		const value = source[field];
+		if (value) {
+			const normalized = normalizeUrl(value);
+			if (normalized) return normalized;
+		}
+		// Check nested 'web' object (Gemini groundingChunks format)
+		if (source.web?.[field]) {
+			const normalized = normalizeUrl(source.web[field]);
+			if (normalized) return normalized;
+		}
+	}
+	
+	// Check for URL embedded in text fields
+	const textFields = ["name", "title", "fallback_text", "snippet", "text", "description"];
+	for (const field of textFields) {
+		const text = source[field];
+		if (text && typeof text === "string") {
+			const matches = text.match(URL_REGEX);
+			if (matches?.length) {
+				const normalized = normalizeUrl(matches[0]);
+				if (normalized) return normalized;
+			}
+		}
+	}
+	return null;
+};
+
+const extractSourceName = (source) => {
+	if (!source || typeof source !== "object") return "Source";
+	const nameFields = ["title", "name", "display_name", "source_name"];
+	for (const field of nameFields) {
+		const value = source[field] || source.web?.[field];
+		if (value && typeof value === "string") {
+			const cleaned = value.replace(URL_REGEX, "").trim();
+			if (cleaned.length > 2) return cleaned;
+		}
+	}
+	const url = extractSourceUrl(source);
+	if (url) {
+		try {
+			const hostname = new URL(url).hostname.replace("www.", "");
+			return hostname.charAt(0).toUpperCase() + hostname.slice(1);
+		} catch {
+			return "Source";
+		}
+	}
+	return source.fallback_text || "Source";
+};
+
+const extractSourceDomain = (source) => {
+	const url = extractSourceUrl(source);
+	if (url) {
+		try {
+			return new URL(url).hostname.replace("www.", "");
+		} catch {
+			return null;
+		}
+	}
+	return source.domain || null;
+};
+
+const processGroundingSources = (sources) => {
+	if (!sources || !Array.isArray(sources)) return [];
+	return sources.map((source, index) => ({
+		id: index,
+		name: extractSourceName(source),
+		url: extractSourceUrl(source),
+		domain: extractSourceDomain(source),
+		hasValidUrl: !!extractSourceUrl(source),
+	})).filter((s) => s.name || s.url);
+};
+
+// ==================== STATUS CONFIG ====================
+
 const STATUS_CONFIG = {
 	verified: {
 		gradient: (isDark, theme) =>
@@ -53,16 +159,157 @@ const STATUS_CONFIG = {
 	},
 };
 
+// ==================== SOURCE ITEM COMPONENT ====================
+
+const SourceItem = memo(({ source, theme }) => {
+	const { name, url, domain, hasValidUrl } = source;
+
+	if (hasValidUrl) {
+		return (
+			<Link
+				href={url}
+				target="_blank"
+				rel="noopener noreferrer"
+				sx={{
+					display: "flex",
+					alignItems: "center",
+					gap: 1,
+					flexWrap: "wrap",
+					textDecoration: "none",
+					color: "primary.main",
+					fontSize: "0.875rem",
+					fontWeight: 600,
+					padding: 1,
+					borderRadius: 1.5,
+					transition: "all 0.2s ease",
+					wordBreak: "break-word",
+					overflowWrap: "anywhere",
+					"&:hover": {
+						bgcolor: alpha(theme.palette.primary.main, 0.08),
+						textDecoration: "underline",
+					},
+				}}
+			>
+				<Box
+					sx={{
+						width: 6,
+						height: 6,
+						borderRadius: "50%",
+						bgcolor: "primary.main",
+						flexShrink: 0,
+					}}
+				/>
+				<Box component="span" sx={{ flex: 1 }}>{name}</Box>
+				{domain && (
+					<Typography
+						component="span"
+						sx={{
+							fontSize: "0.75rem",
+							color: "text.secondary",
+							wordBreak: "break-word",
+						}}
+					>
+						({domain})
+					</Typography>
+				)}
+				<OpenInNewIcon sx={{ fontSize: 14, opacity: 0.6, flexShrink: 0 }} />
+			</Link>
+		);
+	}
+
+	return (
+		<Box
+			sx={{
+				display: "flex",
+				alignItems: "center",
+				gap: 1,
+				flexWrap: "wrap",
+				color: "text.secondary",
+				fontSize: "0.875rem",
+				fontWeight: 500,
+				padding: 1,
+				borderRadius: 1,
+				bgcolor: alpha(theme.palette.grey[500], 0.08),
+				wordBreak: "break-word",
+				overflowWrap: "anywhere",
+			}}
+		>
+			<Box
+				sx={{
+					width: 6,
+					height: 6,
+					borderRadius: "50%",
+					bgcolor: "text.disabled",
+					flexShrink: 0,
+				}}
+			/>
+			{name}
+			{domain && (
+				<Typography
+					component="span"
+					sx={{ fontSize: "0.75rem", color: "text.disabled" }}
+				>
+					({domain})
+				</Typography>
+			)}
+		</Box>
+	);
+});
+
+SourceItem.displayName = "SourceItem";
+
+// ==================== SOURCES SECTION COMPONENT ====================
+
+const SourcesSection = memo(({ sources, theme }) => {
+	const processedSources = useMemo(
+		() => processGroundingSources(sources),
+		[sources]
+	);
+
+	if (!processedSources.length) return null;
+
+	const clickableCount = processedSources.filter((s) => s.hasValidUrl).length;
+
+	return (
+		<Box
+			sx={{
+				padding: 2,
+				bgcolor: alpha(theme.palette.info.main, 0.05),
+				borderRadius: 2,
+				border: `1px solid ${alpha(theme.palette.info.main, 0.15)}`,
+			}}
+		>
+			<Stack
+				direction="row"
+				alignItems="center"
+				spacing={1}
+				sx={{ marginBottom: 1.5 }}
+			>
+				<LinkIcon sx={{ fontSize: 18, color: "info.main" }} />
+				<Typography variant="caption" sx={{ fontWeight: 700, color: "info.main" }}>
+					SOURCES ({clickableCount}/{processedSources.length} clickable)
+				</Typography>
+			</Stack>
+			<Stack spacing={1}>
+				{processedSources.map((source) => (
+					<SourceItem key={source.id} source={source} theme={theme} />
+				))}
+			</Stack>
+		</Box>
+	);
+});
+
+SourcesSection.displayName = "SourcesSection";
+
+// ==================== MAIN COMPONENT ====================
+
 const VerificationReport = ({ verificationResults, showInModal }) => {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === "dark";
 	const [expandedCards, setExpandedCards] = useState({});
 
 	const toggleCard = useCallback((index) => {
-		setExpandedCards((prev) => ({
-			...prev,
-			[index]: !prev[index],
-		}));
+		setExpandedCards((prev) => ({ ...prev, [index]: !prev[index] }));
 	}, []);
 
 	return (
@@ -77,17 +324,11 @@ const VerificationReport = ({ verificationResults, showInModal }) => {
 				boxShadow: isDark
 					? `0 8px 32px ${alpha("#000", 0.3)}`
 					: `0 8px 32px ${alpha(theme.palette.primary.main, 0.08)}`,
-				// Reduced backdrop filter for better performance
 				backdropFilter: "blur(8px)",
 			}}
 		>
 			{/* Header */}
-			<Stack
-				direction="row"
-				alignItems="center"
-				spacing={2}
-				sx={{ marginBottom: 3 }}
-			>
+			<Stack direction="row" alignItems="center" spacing={2} sx={{ marginBottom: 3 }}>
 				<Box
 					sx={{
 						background: `linear-gradient(135deg, ${alpha(theme.palette.info.main, 0.15)} 0%, ${alpha(theme.palette.primary.main, 0.1)} 100%)`,
@@ -104,11 +345,7 @@ const VerificationReport = ({ verificationResults, showInModal }) => {
 				<Box sx={{ flex: 1 }}>
 					<Typography
 						variant="h6"
-						sx={{
-							fontSize: { xs: "1.125rem", md: "1.25rem" },
-							fontWeight: 800,
-							marginBottom: 0.5,
-						}}
+						sx={{ fontSize: { xs: "1.125rem", md: "1.25rem" }, fontWeight: 800, marginBottom: 0.5 }}
 					>
 						Detailed Verification Report
 					</Typography>
@@ -133,26 +370,26 @@ const VerificationReport = ({ verificationResults, showInModal }) => {
 			<Stack spacing={2.5}>
 				{verificationResults.map((result, index) => {
 					const isContextMismatch = result.issue && !result.verification;
-					const isExpanded = expandedCards[index] !== false; // Default to expanded
+					const isExpanded = expandedCards[index] !== false;
 
 					if (isContextMismatch) {
-						// Context Mismatch Card
+						const severityColor = result.severity === "high" ? theme.palette.error.main : theme.palette.warning.main;
 						return (
 							<Card
 								key={index}
 								sx={{
 									borderRadius: 3,
 									overflow: "hidden",
-									border: `2px solid ${alpha(result.severity === "high" ? theme.palette.error.main : theme.palette.warning.main, 0.5)}`,
-									boxShadow: `0 4px 20px ${alpha(result.severity === "high" ? theme.palette.error.main : theme.palette.warning.main, 0.15)}`,
-									transition: "all 0.3s ease",
+									border: `2px solid ${alpha(severityColor, 0.5)}`,
+									boxShadow: `0 4px 20px ${alpha(severityColor, 0.15)}`,
+									transition: "transform 0.2s ease, box-shadow 0.2s ease",
+									willChange: "transform",
 									"&:hover": {
-										boxShadow: `0 8px 30px ${alpha(result.severity === "high" ? theme.palette.error.main : theme.palette.warning.main, 0.25)}`,
+										boxShadow: `0 8px 30px ${alpha(severityColor, 0.25)}`,
 										transform: "translateY(-2px)",
 									},
 								}}
 							>
-								{/* Header */}
 								<Box
 									onClick={() => toggleCard(index)}
 									sx={{
@@ -161,50 +398,16 @@ const VerificationReport = ({ verificationResults, showInModal }) => {
 										alignItems: "center",
 										padding: { xs: 2, md: 2.5 },
 										cursor: "pointer",
-										background:
-											result.severity === "high"
-												? `linear-gradient(135deg, ${alpha(theme.palette.error.main, isDark ? 0.2 : 0.12)} 0%, ${alpha(theme.palette.error.light, isDark ? 0.1 : 0.05)} 100%)`
-												: `linear-gradient(135deg, ${alpha(theme.palette.warning.main, isDark ? 0.2 : 0.12)} 0%, ${alpha(theme.palette.warning.light, isDark ? 0.1 : 0.05)} 100%)`,
-										borderBottom: isExpanded
-											? `1px solid ${alpha(result.severity === "high" ? theme.palette.error.main : theme.palette.warning.main, 0.2)}`
-											: "none",
+										background: `linear-gradient(135deg, ${alpha(severityColor, isDark ? 0.2 : 0.12)} 0%, ${alpha(severityColor, isDark ? 0.1 : 0.05)} 100%)`,
+										borderBottom: isExpanded ? `1px solid ${alpha(severityColor, 0.2)}` : "none",
 									}}
 								>
 									<Stack direction="row" alignItems="center" spacing={1.5}>
-										<Box
-											sx={{
-												bgcolor: alpha(
-													result.severity === "high"
-														? theme.palette.error.main
-														: theme.palette.warning.main,
-													0.15,
-												),
-												borderRadius: 2,
-												padding: 1,
-												display: "flex",
-											}}
-										>
-											<RiskIcon
-												sx={{
-													fontSize: 22,
-													color:
-														result.severity === "high"
-															? "error.main"
-															: "warning.main",
-												}}
-											/>
+										<Box sx={{ bgcolor: alpha(severityColor, 0.15), borderRadius: 2, padding: 1, display: "flex" }}>
+											<RiskIcon sx={{ fontSize: 22, color: result.severity === "high" ? "error.main" : "warning.main" }} />
 										</Box>
 										<Box>
-											<Typography
-												sx={{
-													fontWeight: 700,
-													fontSize: "0.9375rem",
-													color:
-														result.severity === "high"
-															? "error.main"
-															: "warning.dark",
-												}}
-											>
+											<Typography sx={{ fontWeight: 700, fontSize: "0.9375rem", color: result.severity === "high" ? "error.main" : "warning.dark" }}>
 												{result.issue}
 											</Typography>
 											<Typography variant="caption" color="text.secondary">
@@ -220,87 +423,45 @@ const VerificationReport = ({ verificationResults, showInModal }) => {
 									</Stack>
 								</Box>
 
-								{/* Body */}
 								<Collapse in={isExpanded}>
 									<Box sx={{ padding: { xs: 2, md: 2.5 } }}>
 										<Stack spacing={2.5}>
-											{/* Risk Level */}
 											<Box
 												sx={{
 													display: "flex",
 													alignItems: "center",
 													gap: 2,
 													padding: 2,
-													bgcolor: alpha(
-														result.severity === "high"
-															? theme.palette.error.main
-															: theme.palette.warning.main,
-														0.08,
-													),
+													bgcolor: alpha(severityColor, 0.08),
 													borderRadius: 2,
-													border: `1px solid ${alpha(result.severity === "high" ? theme.palette.error.main : theme.palette.warning.main, 0.15)}`,
+													border: `1px solid ${alpha(severityColor, 0.15)}`,
 												}}
 											>
-												<WarningIcon
-													sx={{
-														fontSize: 32,
-														color:
-															result.severity === "high"
-																? "error.main"
-																: "warning.main",
-													}}
-												/>
+												<WarningIcon sx={{ fontSize: 32, color: result.severity === "high" ? "error.main" : "warning.main" }} />
 												<Box>
-													<Typography
-														variant="caption"
-														color="text.secondary"
-														sx={{ fontWeight: 600 }}
-													>
+													<Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
 														RISK LEVEL
 													</Typography>
-													<Typography
-														variant="h6"
-														sx={{
-															fontWeight: 800,
-															color:
-																result.severity === "high"
-																	? "error.main"
-																	: "warning.main",
-														}}
-													>
+													<Typography variant="h6" sx={{ fontWeight: 800, color: result.severity === "high" ? "error.main" : "warning.main" }}>
 														{result.severity?.toUpperCase() || "HIGH"} RISK
 													</Typography>
 												</Box>
 											</Box>
 
-											{/* Explanation */}
 											<Box>
-												<Typography
-													variant="caption"
-													sx={{
-														fontWeight: 700,
-														color: "text.secondary",
-														marginBottom: 1,
-														display: "block",
-													}}
-												>
+												<Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary", marginBottom: 1, display: "block" }}>
 													EXPLANATION
 												</Typography>
 												<Box
 													sx={{
 														padding: 2,
-														bgcolor: isDark
-															? alpha("#000", 0.2)
-															: alpha(theme.palette.grey[100], 0.5),
+														bgcolor: isDark ? alpha("#000", 0.2) : alpha(theme.palette.grey[100], 0.5),
 														borderRadius: 2,
-														borderLeft: `4px solid ${result.severity === "high" ? theme.palette.error.main : theme.palette.warning.main}`,
+														borderLeft: `4px solid ${severityColor}`,
 													}}
 												>
 													<TruncatedText
-														text={
-															result.explanation ||
-															"Caption doesn't match the actual content in the media."
-														}
+														text={result.explanation || "Caption doesn't match the actual content in the media."}
 														maxLength={200}
 														title="Explanation"
 														showInModal={showInModal}
@@ -308,7 +469,6 @@ const VerificationReport = ({ verificationResults, showInModal }) => {
 												</Box>
 											</Box>
 
-											{/* AI Confidence */}
 											<Box
 												sx={{
 													display: "flex",
@@ -320,10 +480,7 @@ const VerificationReport = ({ verificationResults, showInModal }) => {
 												}}
 											>
 												<AIIcon sx={{ fontSize: 18, color: "info.main" }} />
-												<Typography
-													variant="caption"
-													sx={{ fontWeight: 600, color: "info.main" }}
-												>
+												<Typography variant="caption" sx={{ fontWeight: 600, color: "info.main" }}>
 													AI Confidence: {result.confidence || "High"}
 												</Typography>
 											</Box>
@@ -332,320 +489,135 @@ const VerificationReport = ({ verificationResults, showInModal }) => {
 								</Collapse>
 							</Card>
 						);
-					} else {
-						// Regular Claim Verification Card
-						const status = result.verification?.status || "unverified";
-						const config = STATUS_CONFIG[status] || STATUS_CONFIG.unverified;
-						const IconComponent = config.icon;
-						// Memoize gradient calculation
-						const gradient = config.gradient(isDark, theme);
-						const borderColor = config.border(theme);
+					}
 
-						return (
-							<Card
-								key={index}
+					// Regular Claim Verification Card
+					const status = result.verification?.status || "unverified";
+					const config = STATUS_CONFIG[status] || STATUS_CONFIG.unverified;
+					const IconComponent = config.icon;
+					const gradient = config.gradient(isDark, theme);
+					const borderColor = config.border(theme);
+
+					return (
+						<Card
+							key={index}
+							sx={{
+								borderRadius: 3,
+								overflow: "hidden",
+								border: `2px solid ${alpha(borderColor, 0.4)}`,
+								boxShadow: `0 4px 20px ${alpha(borderColor, 0.1)}`,
+								transition: "transform 0.2s ease, box-shadow 0.2s ease",
+								willChange: "transform",
+								"&:hover": {
+									boxShadow: `0 8px 30px ${alpha(borderColor, 0.2)}`,
+									transform: "translateY(-2px)",
+								},
+							}}
+						>
+							<Box
+								onClick={() => toggleCard(index)}
 								sx={{
-									borderRadius: 3,
-									overflow: "hidden",
-									border: `2px solid ${alpha(borderColor, 0.4)}`,
-									boxShadow: `0 4px 20px ${alpha(borderColor, 0.1)}`,
-									// Use transform for better performance
-									transition: "transform 0.2s ease, box-shadow 0.2s ease",
-									willChange: "transform",
-									"&:hover": {
-										boxShadow: `0 8px 30px ${alpha(borderColor, 0.2)}`,
-										transform: "translateY(-2px)",
-									},
+									display: "flex",
+									justifyContent: "space-between",
+									alignItems: "center",
+									padding: { xs: 2, md: 2.5 },
+									cursor: "pointer",
+									background: gradient,
+									borderBottom: isExpanded ? `1px solid ${alpha(borderColor, 0.2)}` : "none",
 								}}
 							>
-								{/* Header */}
-								<Box
-									onClick={() => toggleCard(index)}
-									sx={{
-										display: "flex",
-										justifyContent: "space-between",
-										alignItems: "center",
-										padding: { xs: 2, md: 2.5 },
-										cursor: "pointer",
-										background: gradient,
-										borderBottom: isExpanded
-											? `1px solid ${alpha(borderColor, 0.2)}`
-											: "none",
-									}}
-								>
-									<Stack direction="row" alignItems="center" spacing={1.5}>
-										<Box
-											sx={{
-												bgcolor: alpha(borderColor, 0.15),
-												borderRadius: 2,
-												padding: 1,
-												display: "flex",
-											}}
-										>
-											<IconComponent
-												sx={{ fontSize: 22, color: config.color }}
-											/>
-										</Box>
+								<Stack direction="row" alignItems="center" spacing={1.5}>
+									<Box sx={{ bgcolor: alpha(borderColor, 0.15), borderRadius: 2, padding: 1, display: "flex" }}>
+										<IconComponent sx={{ fontSize: 22, color: config.color }} />
+									</Box>
+									<Box>
+										<Typography sx={{ fontWeight: 700, fontSize: "0.9375rem" }}>
+											Claim #{index + 1}
+										</Typography>
+										<Typography variant="caption" color="text.secondary">
+											{config.label} by AI analysis
+										</Typography>
+									</Box>
+								</Stack>
+								<Stack direction="row" alignItems="center" spacing={1}>
+									{renderVerificationBadge(status)}
+									<IconButton size="small">
+										{isExpanded ? <CollapseIcon /> : <ExpandMoreIcon />}
+									</IconButton>
+								</Stack>
+							</Box>
+
+							<Collapse in={isExpanded}>
+								<Box sx={{ padding: { xs: 2, md: 2.5 } }}>
+									<Stack spacing={2.5}>
 										<Box>
-											<Typography
-												sx={{ fontWeight: 700, fontSize: "0.9375rem" }}
+											<Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary", marginBottom: 1, display: "block" }}>
+												YOUR CLAIM
+											</Typography>
+											<Box
+												sx={{
+													padding: 2,
+													bgcolor: isDark ? alpha("#000", 0.2) : alpha(theme.palette.grey[100], 0.5),
+													borderRadius: 2,
+													borderLeft: `4px solid ${theme.palette.primary.main}`,
+												}}
 											>
-												Claim #{index + 1}
-											</Typography>
-											<Typography variant="caption" color="text.secondary">
-												{config.label} by AI analysis
-											</Typography>
+												<Typography sx={{ fontStyle: "italic", fontWeight: 500, fontSize: "0.9375rem", lineHeight: 1.6 }}>
+													&quot;{result.claim?.claim || "N/A"}&quot;
+												</Typography>
+											</Box>
 										</Box>
-									</Stack>
-									<Stack direction="row" alignItems="center" spacing={1}>
-										{renderVerificationBadge(status)}
-										<IconButton size="small">
-											{isExpanded ? <CollapseIcon /> : <ExpandMoreIcon />}
-										</IconButton>
+
+										<Box>
+											<Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary", marginBottom: 1, display: "block" }}>
+												AI FINDINGS
+											</Typography>
+											<Box
+												sx={{
+													padding: 2,
+													bgcolor: alpha(borderColor, 0.05),
+													borderRadius: 2,
+													border: `1px solid ${alpha(borderColor, 0.15)}`,
+												}}
+											>
+												<TruncatedText
+													text={result.verification?.verified_info || "N/A"}
+													maxLength={200}
+													title="AI Findings"
+													showInModal={showInModal}
+												/>
+											</Box>
+										</Box>
+
+										<Box>
+											<Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary", marginBottom: 1, display: "block" }}>
+												DETAILED EXPLANATION
+											</Typography>
+											<Box
+												sx={{
+													padding: 2,
+													bgcolor: isDark ? alpha("#000", 0.15) : alpha(theme.palette.grey[50], 0.8),
+													borderRadius: 2,
+												}}
+											>
+												<TruncatedText
+													text={result.verification?.explanation || "N/A"}
+													maxLength={200}
+													title="Explanation"
+													showInModal={showInModal}
+												/>
+											</Box>
+										</Box>
+
+										{/* Sources - Fixed with Gemini URL extraction */}
+										{result.verification?.sources?.length > 0 && (
+											<SourcesSection sources={result.verification.sources} theme={theme} />
+										)}
 									</Stack>
 								</Box>
-
-								{/* Body */}
-								<Collapse in={isExpanded}>
-									<Box sx={{ padding: { xs: 2, md: 2.5 } }}>
-										<Stack spacing={2.5}>
-											{/* Your Claim */}
-											<Box>
-												<Typography
-													variant="caption"
-													sx={{
-														fontWeight: 700,
-														color: "text.secondary",
-														marginBottom: 1,
-														display: "block",
-													}}
-												>
-													YOUR CLAIM
-												</Typography>
-												<Box
-													sx={{
-														padding: 2,
-														bgcolor: isDark
-															? alpha("#000", 0.2)
-															: alpha(theme.palette.grey[100], 0.5),
-														borderRadius: 2,
-														borderLeft: `4px solid ${theme.palette.primary.main}`,
-													}}
-												>
-													<Typography
-														sx={{
-															fontStyle: "italic",
-															fontWeight: 500,
-															fontSize: "0.9375rem",
-															lineHeight: 1.6,
-														}}
-													>
-														&quot;{result.claim?.claim || "N/A"}&quot;
-													</Typography>
-												</Box>
-											</Box>
-
-											{/* AI Findings */}
-											<Box>
-												<Typography
-													variant="caption"
-													sx={{
-														fontWeight: 700,
-														color: "text.secondary",
-														marginBottom: 1,
-														display: "block",
-													}}
-												>
-													AI FINDINGS
-												</Typography>
-												<Box
-													sx={{
-														padding: 2,
-														bgcolor: alpha(borderColor, 0.05),
-														borderRadius: 2,
-														border: `1px solid ${alpha(borderColor, 0.15)}`,
-													}}
-												>
-													<TruncatedText
-														text={result.verification?.verified_info || "N/A"}
-														maxLength={200}
-														title="AI Findings"
-														showInModal={showInModal}
-													/>
-												</Box>
-											</Box>
-
-											{/* Detailed Explanation */}
-											<Box>
-												<Typography
-													variant="caption"
-													sx={{
-														fontWeight: 700,
-														color: "text.secondary",
-														marginBottom: 1,
-														display: "block",
-													}}
-												>
-													DETAILED EXPLANATION
-												</Typography>
-												<Box
-													sx={{
-														padding: 2,
-														bgcolor: isDark
-															? alpha("#000", 0.15)
-															: alpha(theme.palette.grey[50], 0.8),
-														borderRadius: 2,
-													}}
-												>
-													<TruncatedText
-														text={result.verification?.explanation || "N/A"}
-														maxLength={200}
-														title="Explanation"
-														showInModal={showInModal}
-													/>
-												</Box>
-											</Box>
-
-											{/* Sources */}
-											{result.verification?.sources &&
-												result.verification.sources.length > 0 && (
-													<Box
-														sx={{
-															padding: 2,
-															bgcolor: alpha(theme.palette.info.main, 0.05),
-															borderRadius: 2,
-															border: `1px solid ${alpha(theme.palette.info.main, 0.15)}`,
-														}}
-													>
-														<Stack
-															direction="row"
-															alignItems="center"
-															spacing={1}
-															sx={{ marginBottom: 1.5 }}
-														>
-															<LinkIcon
-																sx={{ fontSize: 18, color: "info.main" }}
-															/>
-															<Typography
-																variant="caption"
-																sx={{ fontWeight: 700, color: "info.main" }}
-															>
-																SOURCES ({result.verification.sources.length})
-															</Typography>
-														</Stack>
-														<Stack spacing={1}>
-															{result.verification.sources.map((source, idx) =>
-																source.url ? (
-																	// Valid URL - render as clickable link
-																	<Link
-																		key={idx}
-																		href={source.url}
-																		target="_blank"
-																		rel="noopener noreferrer"
-																		sx={{
-																			display: "flex",
-																			alignItems: "center",
-																			gap: 1,
-																			flexWrap: "wrap",
-																			textDecoration: "none",
-																			color: "primary.main",
-																			fontSize: "0.875rem",
-																			fontWeight: 600,
-																			padding: 1,
-																			borderRadius: 1,
-																			transition: "all 0.2s ease",
-																			wordBreak: "break-word",
-																			overflowWrap: "anywhere",
-																			"&:hover": {
-																				bgcolor: alpha(
-																					theme.palette.primary.main,
-																					0.08,
-																				),
-																				textDecoration: "underline",
-																			},
-																		}}
-																	>
-																		<Box
-																			sx={{
-																				width: 6,
-																				height: 6,
-																				borderRadius: "50%",
-																				bgcolor: "primary.main",
-																			}}
-																		/>
-																		{source.name}
-																		{source.domain && (
-																			<Typography
-																				component="span"
-																				sx={{
-																					fontSize: "0.75rem",
-																					color: "text.secondary",
-																					ml: 0.5,
-																					wordBreak: "break-word",
-																					overflowWrap: "anywhere",
-																				}}
-																			>
-																				({source.domain})
-																			</Typography>
-																		)}
-																	</Link>
-																) : (
-																	// No valid URL - render as text only
-																	<Box
-																		key={idx}
-																		sx={{
-																			display: "flex",
-																			alignItems: "center",
-																			gap: 1,
-																			flexWrap: "wrap",
-																			color: "text.secondary",
-																			fontSize: "0.875rem",
-																			fontWeight: 500,
-																			padding: 1,
-																			borderRadius: 1,
-																			bgcolor: alpha(
-																				theme.palette.grey[500],
-																				0.08,
-																			),
-																			wordBreak: "break-word",
-																			overflowWrap: "anywhere",
-																		}}
-																	>
-																		<Box
-																			sx={{
-																				width: 6,
-																				height: 6,
-																				borderRadius: "50%",
-																				bgcolor: "text.disabled",
-																			}}
-																		/>
-																		{source.fallback_text || source.name}
-																		{!source.fallback_text && source.domain && (
-																			<Typography
-																				component="span"
-																				sx={{
-																					fontSize: "0.75rem",
-																					color: "text.disabled",
-																					ml: 0.5,
-																					wordBreak: "break-word",
-																					overflowWrap: "anywhere",
-																				}}
-																			>
-																				({source.domain})
-																			</Typography>
-																		)}
-																	</Box>
-																),
-															)}
-														</Stack>
-													</Box>
-												)}
-										</Stack>
-									</Box>
-								</Collapse>
-							</Card>
-						);
-					}
+							</Collapse>
+						</Card>
+					);
 				})}
 			</Stack>
 		</Card>

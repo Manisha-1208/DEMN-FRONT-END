@@ -403,6 +403,18 @@ const Feed = () => {
 		document.title = "Feed";
 	}, []);
 
+	// Refetch feed data when component mounts (fixes reels not loading on remount)
+	useEffect(() => {
+		// Only refetch if we have cached data but it might be stale
+		if (feedItems.length > 0) {
+			// Use a small delay to ensure component is fully mounted
+			const timer = setTimeout(() => {
+				refetch();
+			}, 100);
+			return () => clearTimeout(timer);
+		}
+	}, []); // Only run on mount
+
 	// Optimized scroll handler - only updates state when crossing threshold
 	useEffect(() => {
 		const handleScroll = () => {

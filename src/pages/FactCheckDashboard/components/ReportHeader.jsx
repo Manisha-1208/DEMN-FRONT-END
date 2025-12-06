@@ -19,39 +19,55 @@ import {
 import { memo, useMemo } from "react";
 import { glowPulse, indeterminateProgress } from "../styles/animations";
 
+const formatDate = (dateString) => {
+	if (!dateString) return "N/A";
+	const normalizedTimestamp = dateString.endsWith("Z")
+		? dateString
+		: dateString.includes("T")
+			? `${dateString}Z`
+			: dateString;
+	const date = new Date(normalizedTimestamp);
+	if (Number.isNaN(date.getTime())) return "N/A";
+	return date.toLocaleString(undefined, {
+		day: "numeric",
+		month: "short",
+		year: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+};
+
+const InfoChip = memo(({ icon: Icon, label }) => (
+	<Chip
+		icon={<Icon />}
+		label={label}
+		sx={{
+			background: `linear-gradient(135deg, ${alpha("#fff", 0.2)} 0%, ${alpha("#fff", 0.1)} 100%)`,
+			backdropFilter: "blur(6px)",
+			color: "white",
+			fontWeight: 600,
+			fontSize: "0.8125rem",
+			padding: "4px 8px",
+			height: 36,
+			border: `1px solid ${alpha("#fff", 0.2)}`,
+			"& .MuiChip-icon": { color: "white" },
+			transition: "all 0.2s ease",
+			"&:hover": {
+				background: alpha("#fff", 0.25),
+				transform: "translateY(-2px)",
+			},
+		}}
+	/>
+));
+
+InfoChip.displayName = "InfoChip";
+
 const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 	const theme = useTheme();
 	const isDark = theme.palette.mode === "dark";
 
-	const formatDate = (dateString) => {
-		// ─── TIMEZONE CONVERSION ─── Parse UTC timestamp and convert to user's local timezone
-		if (!dateString) return "N/A";
-
-		// Ensure UTC timestamp is properly parsed (handles 'Z' suffix)
-		const normalizedTimestamp = dateString.endsWith("Z")
-			? dateString
-			: dateString.includes("T")
-				? `${dateString}Z`
-				: dateString;
-
-		const date = new Date(normalizedTimestamp);
-		if (Number.isNaN(date.getTime())) return "N/A";
-
-		// Use undefined locale to auto-detect user's locale and timezone
-		return date.toLocaleString(undefined, {
-			day: "numeric",
-			month: "short",
-			year: "numeric",
-			hour: "2-digit",
-			minute: "2-digit",
-		});
-	};
-
-	// Memoize formatted date
-	const formattedDate = useMemo(
-		() => formatDate(createdAt),
-		[createdAt, formatDate],
-	);
+	const formattedDate = useMemo(() => formatDate(createdAt), [createdAt]);
+	const shortId = useMemo(() => `#${id.substring(0, 8).toUpperCase()}`, [id]);
 
 	return (
 		<Card
@@ -65,8 +81,7 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 				boxShadow: isDark
 					? `0 20px 60px ${alpha(theme.palette.primary.main, 0.3)}, 0 8px 24px rgba(0, 0, 0, 0.4)`
 					: `0 20px 60px ${alpha(theme.palette.primary.main, 0.35)}, 0 8px 24px rgba(0, 0, 0, 0.15)`,
-				border: "1px solid",
-				borderColor: alpha("#fff", 0.1),
+				border: `1px solid ${alpha("#fff", 0.1)}`,
 				position: "relative",
 				overflow: "hidden",
 				"&::before": {
@@ -95,7 +110,7 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 				},
 			}}
 		>
-			{/* Static decorative elements (removed float animation) */}
+			{/* Decorative elements */}
 			<Box
 				sx={{
 					position: "absolute",
@@ -130,7 +145,6 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 				<Box
 					sx={{
 						background: `linear-gradient(135deg, ${alpha("#fff", 0.25)} 0%, ${alpha("#fff", 0.1)} 100%)`,
-						// Reduced backdrop filter
 						backdropFilter: "blur(6px)",
 						borderRadius: 3,
 						padding: { xs: 1.5, md: 2 },
@@ -144,21 +158,11 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 					<ReportIcon sx={{ fontSize: { xs: 32, md: 40 } }} />
 				</Box>
 				<Box sx={{ flex: 1 }}>
-					<Stack
-						direction="row"
-						alignItems="center"
-						spacing={1}
-						sx={{ marginBottom: 1 }}
-					>
+					<Stack direction="row" alignItems="center" spacing={1} sx={{ marginBottom: 1 }}>
 						<AIIcon sx={{ fontSize: 20, opacity: 0.9 }} />
 						<Typography
 							variant="overline"
-							sx={{
-								fontSize: { xs: "0.7rem", md: "0.75rem" },
-								letterSpacing: "2px",
-								opacity: 0.9,
-								fontWeight: 600,
-							}}
+							sx={{ fontSize: { xs: "0.7rem", md: "0.75rem" }, letterSpacing: "2px", opacity: 0.9, fontWeight: 600 }}
 						>
 							AI-POWERED ANALYSIS
 						</Typography>
@@ -176,14 +180,7 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 					>
 						Fact-Check Report
 					</Typography>
-					<Typography
-						variant="body1"
-						sx={{
-							opacity: 0.9,
-							fontSize: { xs: "0.875rem", md: "1rem" },
-							maxWidth: "500px",
-						}}
-					>
+					<Typography variant="body1" sx={{ opacity: 0.9, fontSize: { xs: "0.875rem", md: "1rem" }, maxWidth: "500px" }}>
 						Comprehensive content verification powered by advanced AI analysis
 					</Typography>
 				</Box>
@@ -202,33 +199,12 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 					zIndex: 1,
 				}}
 			>
-				<Chip
-					icon={type === "post" ? <ArticleIcon /> : <VideoIcon />}
-					label={type === "post" ? "Image Post" : "Video Reel"}
-					sx={{
-						background: `linear-gradient(135deg, ${alpha("#fff", 0.2)} 0%, ${alpha("#fff", 0.1)} 100%)`,
-						// Reduced backdrop filter
-						backdropFilter: "blur(6px)",
-						color: "white",
-						fontWeight: 600,
-						fontSize: "0.8125rem",
-						padding: "4px 8px",
-						height: 36,
-						border: `1px solid ${alpha("#fff", 0.2)}`,
-						"& .MuiChip-icon": { color: "white" },
-						transition: "all 0.3s ease",
-						"&:hover": {
-							background: alpha("#fff", 0.25),
-							transform: "translateY(-2px)",
-						},
-					}}
-				/>
+				<InfoChip icon={type === "post" ? ArticleIcon : VideoIcon} label={type === "post" ? "Image Post" : "Video Reel"} />
 				<Chip
 					icon={<IdIcon />}
-					label={`#${id.substring(0, 8).toUpperCase()}`}
+					label={shortId}
 					sx={{
 						background: `linear-gradient(135deg, ${alpha("#fff", 0.2)} 0%, ${alpha("#fff", 0.1)} 100%)`,
-						// Reduced backdrop filter
 						backdropFilter: "blur(6px)",
 						color: "white",
 						fontWeight: 600,
@@ -238,34 +214,14 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 						fontFamily: "monospace",
 						border: `1px solid ${alpha("#fff", 0.2)}`,
 						"& .MuiChip-icon": { color: "white" },
-						transition: "all 0.3s ease",
+						transition: "all 0.2s ease",
 						"&:hover": {
 							background: alpha("#fff", 0.25),
 							transform: "translateY(-2px)",
 						},
 					}}
 				/>
-				<Chip
-					icon={<ScheduleIcon />}
-					label={formattedDate}
-					sx={{
-						background: `linear-gradient(135deg, ${alpha("#fff", 0.2)} 0%, ${alpha("#fff", 0.1)} 100%)`,
-						// Reduced backdrop filter
-						backdropFilter: "blur(6px)",
-						color: "white",
-						fontWeight: 600,
-						fontSize: "0.8125rem",
-						padding: "4px 8px",
-						height: 36,
-						border: `1px solid ${alpha("#fff", 0.2)}`,
-						"& .MuiChip-icon": { color: "white" },
-						transition: "all 0.3s ease",
-						"&:hover": {
-							background: alpha("#fff", 0.25),
-							transform: "translateY(-2px)",
-						},
-					}}
-				/>
+				<InfoChip icon={ScheduleIcon} label={formattedDate} />
 			</Box>
 
 			{/* Processing state */}
@@ -275,7 +231,6 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 						marginTop: 3,
 						padding: 2.5,
 						background: alpha("#fff", 0.1),
-						// Reduced backdrop filter
 						backdropFilter: "blur(6px)",
 						borderRadius: 2,
 						border: `1px solid ${alpha("#fff", 0.15)}`,
@@ -283,12 +238,7 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 						zIndex: 1,
 					}}
 				>
-					<Stack
-						direction="row"
-						alignItems="center"
-						spacing={1.5}
-						sx={{ marginBottom: 2 }}
-					>
+					<Stack direction="row" alignItems="center" spacing={1.5} sx={{ marginBottom: 2 }}>
 						<Box
 							sx={{
 								width: 10,
@@ -299,13 +249,7 @@ const ReportHeader = ({ type, id, processing, progressStage, createdAt }) => {
 								boxShadow: "0 0 10px #4CAF50",
 							}}
 						/>
-						<Typography
-							variant="body2"
-							sx={{
-								fontWeight: 600,
-								fontSize: "0.9375rem",
-							}}
-						>
+						<Typography variant="body2" sx={{ fontWeight: 600, fontSize: "0.9375rem" }}>
 							{progressStage}
 						</Typography>
 					</Stack>
