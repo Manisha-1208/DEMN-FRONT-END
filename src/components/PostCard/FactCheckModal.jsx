@@ -637,6 +637,7 @@ const FactCheckModal = ({ isOpen, onClose, factCheck, renderVerificationBadge })
 				fullHeight
 				showCloseButton={false}
 				showHeader={false}
+				nested={true} // Higher z-index for nested modal
 				paperSx={{
 					bgcolor: themeColors.bg,
 					transition: "background-color 0.3s ease",

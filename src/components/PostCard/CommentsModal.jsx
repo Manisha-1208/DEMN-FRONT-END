@@ -37,6 +37,7 @@ const CommentsModal = ({
 				title="Comments"
 				titleIcon={<ChatBubbleIcon sx={{ fontSize: 20, color: "primary.main" }} />}
 				fullHeight
+				nested={true} // Higher z-index for nested modal
 				contentSx={{ px: 2, pb: 2, display: "flex", flexDirection: "column" }}
 			>
 				<CommentSection

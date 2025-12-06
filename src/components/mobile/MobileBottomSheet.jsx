@@ -56,8 +56,14 @@ const breathe = keyframes`
 // ==================== STYLED COMPONENTS ====================
 
 const StyledDrawer = styled(SwipeableDrawer, {
-	shouldForwardProp: (prop) => prop !== "maxHeight" && prop !== "variant",
-})(({ theme, maxHeight, variant }) => ({
+	shouldForwardProp: (prop) => prop !== "maxHeight" && prop !== "variant" && prop !== "nested",
+})(({ theme, maxHeight, variant, nested }) => ({
+	// Higher z-index for nested modals - applies to Modal root
+	...(nested && {
+		"& .MuiModal-root": {
+			zIndex: 1300,
+		},
+	}),
 	"& .MuiDrawer-paper": {
 		borderTopLeftRadius: 28,
 		borderTopRightRadius: 28,
@@ -280,6 +286,7 @@ const MobileBottomSheetBase = forwardRef(
 			maxHeight = "90vh",
 			snapHeight = "70vh",
 			variant = "default",
+			nested = false,
 			...props
 		},
 		ref,
@@ -301,10 +308,14 @@ const MobileBottomSheetBase = forwardRef(
 		const paperProps = useMemo(
 			() => ({
 				sx: {
-					height: fullHeight ? maxHeight : snapHeight,
+					height: fullHeight 
+						? `calc(${maxHeight} - env(safe-area-inset-top, 0px))` 
+						: snapHeight,
 					display: "flex",
 					flexDirection: "column",
 					overflow: "hidden",
+					// Account for mobile browser address bar
+					marginTop: fullHeight ? "env(safe-area-inset-top, 0px)" : 0,
 					...paperSx,
 				},
 			}),
@@ -330,6 +341,7 @@ const MobileBottomSheetBase = forwardRef(
 				disableDiscovery={iOS}
 				maxHeight={maxHeight}
 				variant={variant}
+				nested={nested}
 				ModalProps={modalProps}
 				PaperProps={paperProps}
 				{...props}

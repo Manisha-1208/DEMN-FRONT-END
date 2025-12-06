@@ -25,6 +25,7 @@ export {
 	mobileNavbarActionsStyles,
 	navbarActionsSheetConfig,
 } from "./styles/NavbarActionsStyles";
+export { mobilePostViewModalStyles } from "./styles/PostViewModalStyles";
 export {
 	desktopPostOptionsStyles,
 	mobilePostOptionsStyles,

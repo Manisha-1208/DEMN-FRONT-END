@@ -9,4 +9,5 @@ export * from "./DeleteConfirmModalStyles";
 export * from "./FactCheckModalStyles";
 export * from "./NavbarActionsStyles";
 export * from "./PostOptionsModalStyles";
+export * from "./PostViewModalStyles";
 export * from "./typography";
