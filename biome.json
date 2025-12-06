@@ -6,22 +6,47 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"ignoreUnknown": false
+		"ignoreUnknown": false,
+		"ignore": [
+			"node_modules/**",
+			"dist/**",
+			"build/**",
+			".vite/**",
+			"*.config.js",
+			"*.config.ts"
+		]
 	},
 	"formatter": {
 		"enabled": true,
 		"indentStyle": "tab",
+		"indentWidth": 1,
+		"lineWidth": 100,
 		"semiColons": "asNeeded"
 	},
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+			"suspicious": {
+				"noConsoleLog": "off"
+			},
+			"style": {
+				"useImportType": "off"
+			}
 		}
 	},
 	"javascript": {
 		"formatter": {
-			"quoteStyle": "double"
+			"quoteStyle": "double",
+			"jsxQuoteStyle": "double",
+			"trailingCommas": "es5",
+			"semicolons": "asNeeded",
+			"arrowParentheses": "always"
+		}
+	},
+	"json": {
+		"formatter": {
+			"enabled": true
 		}
 	},
 	"assist": {

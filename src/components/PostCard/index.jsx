@@ -275,6 +275,27 @@ const removeFromQueryCache = (queryClient, queryKey, dataKey, contentId, itemTyp
 	});
 };
 
+// Helper to update profile cache (infinite query structure)
+const updateProfileCache = (queryClient, queryKeyArray, dataKey, contentId, updates) => {
+	queryClient.setQueryData(queryKeyArray, (oldData) => {
+		if (!oldData?.pages) return oldData;
+		let hasChanges = false;
+		const newPages = oldData.pages.map((page) => {
+			const items = page[dataKey];
+			if (!items) return page;
+			const newItems = items.map((item) => {
+				if (item.id === contentId) {
+					hasChanges = true;
+					return { ...item, ...updates };
+				}
+				return item;
+			});
+			return hasChanges ? { ...page, [dataKey]: newItems } : page;
+		});
+		return hasChanges ? { ...oldData, pages: newPages } : oldData;
+	});
+};
+
 // Verification badge renderer (memoizable)
 const getVerificationBadge = (status) => {
 	const badges = {
@@ -419,6 +440,14 @@ const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 
 		updateQueryCache(queryClient, "feed", "feed", contentId, type, updates);
 		updateQueryCache(queryClient, "explore", "explore", contentId, type, updates);
 
+		// Update profile cache if author username is available
+		const ownerUsername = item?.author?.username;
+		if (ownerUsername) {
+			const dataKey = type === "post" ? "posts" : "reels";
+			const profileKey = [dataKey, ownerUsername];
+			updateProfileCache(queryClient, profileKey, dataKey, contentId, updates);
+		}
+
 		setIsLiking(true);
 		try {
 			if (originalLiked) {
@@ -437,10 +466,17 @@ const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 
 			const rollback = { is_liked: originalLiked, likes_count: originalCount };
 			updateQueryCache(queryClient, "feed", "feed", contentId, type, rollback);
 			updateQueryCache(queryClient, "explore", "explore", contentId, type, rollback);
+			
+			// Rollback profile cache
+			if (ownerUsername) {
+				const dataKey = type === "post" ? "posts" : "reels";
+				const profileKey = [dataKey, ownerUsername];
+				updateProfileCache(queryClient, profileKey, dataKey, contentId, rollback);
+			}
 		} finally {
 			setIsLiking(false);
 		}
-	}, [isLiking, localLiked, localLikesCount, contentId, type, isPost, queryClient, showSnackbar]);
+	}, [isLiking, localLiked, localLikesCount, contentId, type, isPost, item?.author?.username, queryClient, showSnackbar]);
 
 	// Double-tap handler
 	const handleDoubleTap = useCallback((e) => {
@@ -463,19 +499,30 @@ const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 
 
 		setIsDeleting(true);
 		const itemType = isPost ? "post" : "reel";
+		const ownerUsername = item?.author?.username;
 
 		try {
 			// Optimistic removal from caches
 			removeFromQueryCache(queryClient, "feed", "feed", contentId, itemType);
 			removeFromQueryCache(queryClient, "explore", "explore", contentId, itemType);
 
-			// Remove from profile cache
-			const ownerUsername = item?.author?.username;
+			// Remove from profile cache (handle infinite query structure)
 			if (ownerUsername) {
-				const profileKey = [itemType === "post" ? "posts" : "reels", ownerUsername];
+				const dataKey = itemType === "post" ? "posts" : "reels";
+				const profileKey = [dataKey, ownerUsername];
+				
+				// Handle infinite query structure for profile cache
 				queryClient.setQueryData(profileKey, (oldData) => {
-					if (!Array.isArray(oldData)) return oldData;
-					return oldData.filter((entry) => entry?.id !== contentId);
+					if (!oldData?.pages) return oldData;
+					return {
+						...oldData,
+						pages: oldData.pages.map((page) => ({
+							...page,
+							[dataKey]: (page[dataKey] || []).filter(
+								(item) => item.id !== contentId
+							),
+						})),
+					};
 				});
 			}
 
@@ -486,9 +533,13 @@ const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 
 			setShowOptionsModal(false);
 			showSnackbar(`${isPost ? "Post" : "Reel"} deleted successfully!`, "success");
 
-			// Background refresh
+			// Background refresh - also refresh profile cache
 			queryClient.invalidateQueries({ queryKey: ["feed"] });
 			queryClient.invalidateQueries({ queryKey: ["explore"] });
+			if (ownerUsername) {
+				const profileQueryKey = [itemType === "post" ? "posts" : "reels", ownerUsername];
+				queryClient.invalidateQueries({ queryKey: profileQueryKey });
+			}
 
 			onUpdate ? await onUpdate() : navigate("/feed");
 		} catch (err) {
@@ -496,6 +547,10 @@ const PostCard = ({ item, type, onUpdate, onClick, priority = false, viewMode = 
 			showSnackbar("Failed to delete. Please try again.", "error");
 			queryClient.invalidateQueries({ queryKey: ["feed"] });
 			queryClient.invalidateQueries({ queryKey: ["explore"] });
+			if (ownerUsername) {
+				const profileQueryKey = [itemType === "post" ? "posts" : "reels", ownerUsername];
+				queryClient.invalidateQueries({ queryKey: profileQueryKey });
+			}
 		} finally {
 			setIsDeleting(false);
 		}
