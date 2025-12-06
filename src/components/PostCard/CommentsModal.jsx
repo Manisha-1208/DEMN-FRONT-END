@@ -11,6 +11,7 @@ import {
 	useTheme,
 } from "@mui/material";
 import PropTypes from "prop-types";
+import { memo } from "react";
 import CommentSection from "../CommentSection";
 import { MobileBottomSheet } from "../mobile";
 
@@ -24,19 +25,17 @@ const CommentsModal = ({
 	const theme = useTheme();
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
-	// Don't render anything if not open - prevents API calls for all posts
+	// Early return - prevents API calls when modal is closed
 	if (!open) return null;
 
-	// Mobile Bottom Sheet
+	// Mobile: Bottom Sheet
 	if (isMobile) {
 		return (
 			<MobileBottomSheet
 				open={open}
 				onClose={onClose}
 				title="Comments"
-				titleIcon={
-					<ChatBubbleIcon sx={{ fontSize: 20, color: "primary.main" }} />
-				}
+				titleIcon={<ChatBubbleIcon sx={{ fontSize: 20, color: "primary.main" }} />}
 				fullHeight
 				contentSx={{ px: 2, pb: 2, display: "flex", flexDirection: "column" }}
 			>
@@ -49,7 +48,7 @@ const CommentsModal = ({
 		);
 	}
 
-	// Desktop Dialog
+	// Desktop: Dialog
 	return (
 		<Dialog
 			open={open}
@@ -103,13 +102,7 @@ const CommentsModal = ({
 				Comments
 			</DialogTitle>
 
-			<DialogContent
-				sx={{
-					pt: 2,
-					px: 3,
-					pb: 3,
-				}}
-			>
+			<DialogContent sx={{ pt: 2, px: 3, pb: 3 }}>
 				<CommentSection
 					contentId={contentId}
 					type={type}
@@ -128,4 +121,4 @@ CommentsModal.propTypes = {
 	initialCommentsCount: PropTypes.number,
 };
 
-export default CommentsModal;
+export default memo(CommentsModal);

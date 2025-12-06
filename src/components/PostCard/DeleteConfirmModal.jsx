@@ -12,6 +12,7 @@ import {
 	useTheme,
 } from "@mui/material";
 import PropTypes from "prop-types";
+import { memo } from "react";
 import {
 	BottomSheetButton,
 	BottomSheetIconBox,
@@ -29,7 +30,9 @@ const DeleteConfirmModal = ({
 	const theme = useTheme();
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
-	// Mobile Bottom Sheet
+	const contentType = isPost ? "Post" : "Reel";
+
+	// Mobile: Bottom Sheet
 	if (isMobile) {
 		return (
 			<MobileBottomSheet open={isOpen} onClose={onClose} showHeader={false}>
@@ -43,7 +46,7 @@ const DeleteConfirmModal = ({
 
 					{/* Title */}
 					<Typography variant="h5" sx={mobileDeleteConfirmStyles.title}>
-						Delete {isPost ? "Post" : "Reel"}?
+						Delete {contentType}?
 					</Typography>
 
 					{/* Description */}
@@ -93,7 +96,7 @@ const DeleteConfirmModal = ({
 		);
 	}
 
-	// Desktop Dialog
+	// Desktop: Dialog
 	return (
 		<Dialog
 			open={isOpen}
@@ -113,7 +116,6 @@ const DeleteConfirmModal = ({
 				},
 			}}
 		>
-			{/* Close Button */}
 			<IconButton
 				aria-label="Close dialog"
 				onClick={onClose}
@@ -150,12 +152,14 @@ const DeleteConfirmModal = ({
 				>
 					<DeleteIcon sx={{ fontSize: 48 }} />
 				</Box>
+
 				<Typography
 					variant="h5"
 					sx={{ fontWeight: 700, color: "text.primary", mb: 1.5 }}
 				>
-					Delete {isPost ? "Post" : "Reel"}?
+					Delete {contentType}?
 				</Typography>
+
 				<Typography
 					variant="body1"
 					sx={{
@@ -167,9 +171,10 @@ const DeleteConfirmModal = ({
 						mx: "auto",
 					}}
 				>
-					Are you sure you want to delete this {isPost ? "post" : "reel"}? This
+					Are you sure you want to delete this {contentType.toLowerCase()}? This
 					action cannot be undone.
 				</Typography>
+
 				<Stack direction="row" spacing={1.5} justifyContent="center">
 					<Button
 						variant="outlined"
@@ -202,4 +207,4 @@ DeleteConfirmModal.propTypes = {
 	onConfirm: PropTypes.func.isRequired,
 };
 
-export default DeleteConfirmModal;
+export default memo(DeleteConfirmModal);

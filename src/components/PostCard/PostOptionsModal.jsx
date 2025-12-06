@@ -24,6 +24,7 @@ import {
 	useTheme,
 } from "@mui/material";
 import PropTypes from "prop-types";
+import { memo, useMemo } from "react";
 import {
 	BottomSheetDivider,
 	BottomSheetOption,
@@ -44,14 +45,16 @@ const PostOptionsModal = ({
 	const theme = useTheme();
 	const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
-	// Options configuration
-	const options = [
+	const contentType = isPost ? "Post" : "Reel";
+
+	// Memoized options configuration
+	const options = useMemo(() => [
 		// Owner-only options
 		...(isOwnPost
 			? [
 					{
 						id: "delete",
-						label: `Delete ${isPost ? "Post" : "Reel"}`,
+						label: `Delete ${contentType}`,
 						icon: <DeleteIcon />,
 						onClick: onDelete,
 						danger: true,
@@ -68,7 +71,7 @@ const PostOptionsModal = ({
 		// Common options
 		{
 			id: "share",
-			label: `Share ${isPost ? "Post" : "Reel"}`,
+			label: `Share ${contentType}`,
 			icon: <ShareIcon />,
 			onClick: onShare,
 		},
@@ -76,10 +79,7 @@ const PostOptionsModal = ({
 			id: "copyLink",
 			label: "Copy Link",
 			icon: <LinkIcon />,
-			onClick: () => {
-				// Copy link logic handled via onShare for now
-				onShare();
-			},
+			onClick: onShare,
 		},
 		{
 			id: "save",
@@ -106,9 +106,9 @@ const PostOptionsModal = ({
 					},
 				]
 			: []),
-	];
+	], [isOwnPost, contentType, onDelete, onViewDetails, onShare]);
 
-	// Mobile Bottom Sheet
+	// Mobile: Bottom Sheet
 	if (isMobile) {
 		return (
 			<MobileBottomSheet open={isOpen} onClose={onClose} showHeader={false}>
@@ -126,12 +126,7 @@ const PostOptionsModal = ({
 							<BottomSheetOption
 								key={option.id}
 								danger={option.danger}
-								onClick={() => {
-									option.onClick?.();
-									if (option.id !== "delete" && option.id !== "edit") {
-										// Keep modal open for delete/edit which open other modals
-									}
-								}}
+								onClick={option.onClick}
 								sx={mobilePostOptionsStyles.option}
 							>
 								<Box
@@ -160,7 +155,7 @@ const PostOptionsModal = ({
 		);
 	}
 
-	// Desktop Dialog
+	// Desktop: Dialog
 	return (
 		<Dialog
 			open={isOpen}
@@ -180,7 +175,6 @@ const PostOptionsModal = ({
 				},
 			}}
 		>
-			{/* Close Button */}
 			<IconButton
 				aria-label="Close dialog"
 				onClick={onClose}
@@ -269,4 +263,4 @@ PostOptionsModal.propTypes = {
 	onShare: PropTypes.func.isRequired,
 };
 
-export default PostOptionsModal;
+export default memo(PostOptionsModal);
