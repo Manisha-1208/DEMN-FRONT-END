@@ -2,7 +2,19 @@
 
 > **"Share Your Truth. We'll Handle the Facts."**
 
-A modern, AI-powered social media platform built with **Vite 6**, **React 19**, and **Material-UI (MUI) v7**. D.E.M.N features real-time AI fact verification, short-form video content (Reels), user analytics, and a fully responsive Progressive Web App (PWA) experience.
+**D.E.M.N** (Digital Empowerment for Misinformation Neutralization) is an AI-powered social media application designed to **combat misinformation, fake narratives, fake news, and harmful adult content** in real-time. Built with **Vite 6**, **React 19**, and **Material-UI v7**, it leverages advanced AI models to verify content, flag disinformation, and empower users with transparent fact-check reports.
+
+---
+
+## 🎯 Mission
+
+In an era of rampant misinformation, D.E.M.N provides a social media experience where:
+
+- **AI Fact-Checking** analyzes every post and reel for false claims
+- **Content Moderation** prevents the spread of harmful/adult content
+- **Transparent Verification** gives users detailed reports on content credibility
+- **User Analytics** track misinformation patterns and engagement
+- **Real-time Alerts** notify users about disputed or verified content
 
 ---
 
@@ -27,36 +39,40 @@ A modern, AI-powered social media platform built with **Vite 6**, **React 19**, 
 
 ## 🚀 Tech Stack
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| **Build Tool** | [Vite](https://vitejs.dev/) | 6.0.7 |
-| **Framework** | [React](https://react.dev/) | 19.2.0 |
-| **UI Library** | [Material-UI (MUI)](https://mui.com/) | 7.3.5 |
-| **Charting** | [@mui/x-charts](https://mui.com/x/react-charts/) | 8.18.0 |
-| **CSS Engine** | [Emotion](https://emotion.sh/) | 11.14.x |
-| **Routing** | [React Router](https://reactrouter.com/) | 6.30.1 |
-| **Server State** | [TanStack Query](https://tanstack.com/query) | 5.62.16 |
-| **HTTP Client** | [Axios](https://axios-http.com/) | 1.13.2 |
-| **Animations** | [Framer Motion](https://www.framer.com/motion/) | 12.23.24 |
-| **Forms** | [React Hook Form](https://react-hook-form.com/) | 7.66.0 |
-| **Markdown** | [React Markdown](https://remarkjs.github.io/react-markdown/) | 10.1.0 |
-| **PWA** | [Vite PWA Plugin](https://vite-pwa-org.netlify.app/) | 0.21.1 |
-| **Linting** | [Biome](https://biomejs.dev/) | 2.3.8 |
+| Category         | Technology                                              | Version   |
+| ---------------- | ------------------------------------------------------- | --------- |
+| **Build Tool**   | [Vite](https://vitejs.dev/)                             | 6.0.7     |
+| **Framework**    | [React](https://react.dev/)                             | 19.2.0    |
+| **UI Library**   | [Material-UI (MUI)](https://mui.com/)                   | 7.3.5     |
+| **Charting**     | [@mui/x-charts](https://mui.com/x/react-charts/)        | 8.18.0    |
+| **CSS Engine**   | [Emotion](https://emotion.sh/)                          | 11.14.x   |
+| **Routing**      | [React Router](https://reactrouter.com/)                | 6.30.1    |
+| **Server State** | [TanStack Query](https://tanstack.com/query)            | 5.62.16   |
+| **HTTP Client**  | [Axios](https://axios-http.com/)                        | 1.13.2    |
+| **Animations**   | [Framer Motion](https://www.framer.com/motion/)         | 12.23.24  |
+| **Forms**        | [React Hook Form](https://react-hook-form.com/)         | 7.66.0    |
+| **Markdown**     | [React Markdown](https://remarkjs.github.io/react-markdown/) | 10.1.0 |
+| **PWA**          | [Vite PWA Plugin](https://vite-pwa-org.netlify.app/)    | 0.21.1    |
+| **Linting**      | [Biome](https://biomejs.dev/)                           | 2.3.8     |
 
 ---
 
 ## ✨ Features
 
 ### Core Features
+
 - ✅ **Posts & Reels** - Create, view, and interact with image posts and short-form video content
 - ✅ **AI Fact-Checking** - Real-time AI-powered content verification with detailed reports
+- ✅ **Misinformation Detection** - Automated flagging of fake news and false narratives
+- ✅ **Adult Content Moderation** - AI-based detection and prevention of harmful content
 - ✅ **Social Features** - Follow/unfollow users, like, comment, and explore content
 - ✅ **User Profiles** - Customizable profiles with profile pictures, bio, and content galleries
 - ✅ **Notifications** - Real-time notification system with queuing and mobile-optimized display
-- ✅ **User Analytics** - Personal analytics dashboard with engagement metrics and growth charts
-- ✅ **Platform Statistics** - Public statistics page showing platform-wide metrics
+- ✅ **User Analytics** - Personal analytics dashboard with engagement and credibility metrics
+- ✅ **Platform Statistics** - Public statistics page showing platform-wide fact-check metrics
 
 ### Technical Features
+
 - ✅ **100% CSS-in-JS** - All styling uses MUI's `sx` prop and `styled()` API (zero CSS files)
 - ✅ **Dark/Light Mode** - Full theme support with automatic token switching
 - ✅ **Responsive Design** - Mobile-first approach with MUI breakpoints
@@ -171,632 +187,458 @@ frontend/
 
 ## 🏗️ Architecture
 
-### High-Level Frontend Architecture
+### High-Level System Overview
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                              FRONTEND ARCHITECTURE                               │
-└─────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TB
+    subgraph Client["🖥️ Client Layer"]
+        Browser["Web Browser / PWA"]
+    end
 
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  ENTRY LAYER                                                                     │
-│  ┌──────────────┐     ┌──────────────┐                                          │
-│  │  index.html  │ ──▶ │  index.jsx   │                                          │
-│  └──────────────┘     └──────────────┘                                          │
-└───────────────────────────────┬─────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  APPLICATION SHELL                                                               │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                              App.jsx                                      │   │
-│  │  ┌─────────────────────────────────────────────────────────────────────┐ │   │
-│  │  │                      CONTEXT PROVIDERS                               │ │   │
-│  │  │  ┌───────────────┐  ┌───────────────┐  ┌─────────────────────────┐  │ │   │
-│  │  │  │ ThemeProvider │─▶│ AuthProvider  │─▶│ NotificationProvider    │  │ │   │
-│  │  │  └───────────────┘  └───────────────┘  └─────────────────────────┘  │ │   │
-│  │  └─────────────────────────────────────────────────────────────────────┘ │   │
-│  │                                    │                                      │   │
-│  │                         ┌──────────┴──────────┐                          │   │
-│  │                         │    BrowserRouter    │                          │   │
-│  │                         └─────────────────────┘                          │   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
-└───────────────────────────────────┬─────────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  ROUTING LAYER                                                                   │
-│                          ┌─────────────────┐                                    │
-│                          │    AppRoutes    │                                    │
-│                          └────────┬────────┘                                    │
-│                     ┌─────────────┴─────────────┐                               │
-│                     ▼                           ▼                               │
-│            ┌────────────────┐          ┌────────────────┐                       │
-│            │ ProtectedRoute │          │  PublicRoute   │                       │
-│            └────────────────┘          └────────────────┘                       │
-└─────────────────┬───────────────────────────────┬───────────────────────────────┘
-                  │                               │
-                  ▼                               ▼
-┌─────────────────────────────────┐  ┌────────────────────────────────────────────┐
-│  PROTECTED PAGES                │  │  PUBLIC PAGES                              │
-│  ┌───────┐ ┌─────────┐ ┌──────┐│  │  ┌──────┐ ┌───────┐ ┌──────────┐ ┌───────┐ │
-│  │ Feed  │ │ Explore │ │Reels ││  │  │ Home │ │ Login │ │ Register │ │ Stats │ │
-│  └───────┘ └─────────┘ └──────┘│  │  └──────┘ └───────┘ └──────────┘ └───────┘ │
-│  ┌─────────┐ ┌───────────┐     │  └────────────────────────────────────────────┘
-│  │ Profile │ │ Analytics │     │
-│  └─────────┘ └───────────┘     │
-│  ┌──────────────────┐          │
-│  │ FactCheckDashboard│         │
-│  └──────────────────┘          │
-└─────────────────┬───────────────┘
-                  │
-                  ▼
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  SHARED COMPONENTS                                                               │
-│  ┌──────────┐  ┌──────────┐  ┌────────────────┐  ┌───────────────────────────┐  │
-│  │  Navbar  │  │ PostCard │  │ CommentSection │  │ CreateContentForm         │  │
-│  └──────────┘  └──────────┘  └────────────────┘  └───────────────────────────┘  │
-│  ┌─────────────────────────────────────────────────────────────────────────┐    │
-│  │  Feedback: LoadingScreen │ Skeleton │ EmptyState │ ErrorBoundary        │    │
-│  └─────────────────────────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────┬───────────────────────────────────────────┘
-                                      │
-                                      ▼
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  SERVICE LAYER                                                                   │
-│  ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐              │
-│  │   API Service   │    │   SSE Clients   │    │  LocalStorage   │              │
-│  │    (Axios)      │    │ (Pre/Processing)│    │  (JWT Tokens)   │              │
-│  └────────┬────────┘    └────────┬────────┘    └─────────────────┘              │
-└───────────┼──────────────────────┼──────────────────────────────────────────────┘
-            │                      │
-            ▼                      ▼
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  EXTERNAL                                                                        │
-│                    ┌────────────────────────────────┐                           │
-│                    │     Backend API (:5000)        │                           │
-│                    │  /api/auth  /api/posts  etc.   │                           │
-│                    └────────────────────────────────┘                           │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+    subgraph Frontend["⚛️ D.E.M.N Frontend"]
+        Entry["index.html → index.jsx"]
+        App["App.jsx"]
+        
+        subgraph Providers["Context Providers"]
+            Theme["ThemeProvider"]
+            Auth["AuthProvider"]
+            Notify["NotificationProvider"]
+        end
+        
+        subgraph Routing["React Router"]
+            Public["Public Routes"]
+            Protected["Protected Routes"]
+        end
+        
+        subgraph Pages["Page Components"]
+            Feed["Feed"]
+            Explore["Explore"]
+            Reels["Reels"]
+            Profile["Profile"]
+            Analytics["Analytics"]
+            FactCheck["FactCheckDashboard"]
+        end
+        
+        subgraph Components["Shared Components"]
+            Navbar["Navbar"]
+            PostCard["PostCard"]
+            Comments["CommentSection"]
+            Feedback["Feedback Components"]
+        end
+        
+        subgraph Services["Service Layer"]
+            API["API Service (Axios)"]
+            SSE["SSE Clients"]
+            Storage["LocalStorage"]
+        end
+    end
 
-### State Management Architecture
+    subgraph Backend["🔧 Backend API"]
+        Server["Flask Server :5000"]
+        AI["AI/ML Models"]
+        DB["Database"]
+    end
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                          STATE MANAGEMENT LAYERS                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  GLOBAL STATE (React Context)                                                    │
-│  ┌─────────────────────┐  ┌─────────────────────┐  ┌─────────────────────────┐  │
-│  │     AuthContext     │  │    ThemeContext     │  │  NotificationContext    │  │
-│  │  • user             │  │  • mode (light/dark)│  │  • showSuccess/Error    │  │
-│  │  • token            │  │  • toggleDarkMode() │  │  • processUpdate        │  │
-│  │  • isAuthenticated  │  │                     │  │  • SSE processing state │  │
-│  │  • login/logout     │  │                     │  │                         │  │
-│  └──────────┬──────────┘  └──────────┬──────────┘  └─────────────────────────┘  │
-│             │                        │                                           │
-│             ▼                        ▼                                           │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                      PERSISTED STATE (LocalStorage)                       │   │
-│  │              • JWT tokens  • Theme preference  • User settings            │   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  SERVER STATE (TanStack Query)                                                   │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                         React Query Cache                                 │   │
-│  │     • Posts/Reels data  • User profiles  • Comments  • Analytics         │   │
-│  └─────────────────────────────────────┬────────────────────────────────────┘   │
-│                                        │                                         │
-│                                        ▼                                         │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                            API Layer (Axios)                              │   │
-│  └─────────────────────────────────────┬────────────────────────────────────┘   │
-│                                        │                                         │
-│                                        ▼                                         │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                              Backend API                                  │   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  LOCAL STATE (React useState)                                                    │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                          Component State                                  │   │
-│  │           • Form inputs  • UI toggles  • Modal visibility                 │   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────────┘
+    Browser --> Entry
+    Entry --> App
+    App --> Providers
+    Providers --> Routing
+    Routing --> Public
+    Routing --> Protected
+    Protected --> Pages
+    Pages --> Components
+    Components --> Services
+    Services --> Server
+    Server --> AI
+    Server --> DB
 ```
 
 ### Application Bootstrap Flow
 
+```mermaid
+flowchart TD
+    A["index.jsx"] --> B["App.jsx"]
+    B --> C["ThemeProvider"]
+    C --> D["AuthProvider"]
+    D --> E["BrowserRouter"]
+    E --> F["NotificationProvider"]
+    F --> G["AppRoutes"]
+    
+    G --> H{"Route Type?"}
+    H -->|Public| I["Public Routes"]
+    H -->|Protected| J["ProtectedRoute Wrapper"]
+    
+    I --> K["Home / Login / Register / Stats"]
+    J --> L["Lazy-loaded Page Components"]
+    L --> M["Feed / Explore / Reels / Profile / Analytics"]
 ```
-┌─────────────┐
-│  index.jsx  │
-└──────┬──────┘
-       │
-       ▼
-┌─────────────┐
-│   App.jsx   │
-└──────┬──────┘
-       │
-       ▼
-┌───────────────────┐
-│   ThemeProvider   │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│   AuthProvider    │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│   BrowserRouter   │
-└─────────┬─────────┘
-          │
-          ▼
-┌─────────────────────────┐
-│  NotificationProvider   │
-└───────────┬─────────────┘
-            │
-            ▼
-┌───────────────────┐
-│     AppRoutes     │
-└─────────┬─────────┘
-          │
-    ┌─────┴─────┐
-    │           │
-    ▼           ▼
-┌────────┐  ┌────────────┐
-│ Public │  │ Protected  │
-│ Routes │  │   Routes   │
-└────────┘  └──────┬─────┘
-                   │
-                   ▼
-            ┌──────────────┐
-            │ProtectedRoute│
-            │   Wrapper    │
-            └──────┬───────┘
-                   │
-                   ▼
-            ┌──────────────┐
-            │ Lazy-loaded  │
-            │    Page      │
-            └──────────────┘
+
+### State Management Architecture
+
+```mermaid
+flowchart TB
+    subgraph Global["🌐 Global State (React Context)"]
+        AuthCtx["AuthContext<br/>• user<br/>• token<br/>• isAuthenticated<br/>• login/logout"]
+        ThemeCtx["ThemeContext<br/>• mode (light/dark)<br/>• toggleDarkMode()"]
+        NotifyCtx["NotificationContext<br/>• showSuccess/Error<br/>• processUpdate<br/>• SSE processing state"]
+    end
+    
+    subgraph Persisted["💾 Persisted State (LocalStorage)"]
+        LocalStore["• JWT tokens<br/>• Theme preference<br/>• User settings"]
+    end
+    
+    subgraph Server["☁️ Server State (TanStack Query)"]
+        QueryCache["React Query Cache<br/>• Posts/Reels data<br/>• User profiles<br/>• Comments<br/>• Analytics"]
+        APILayer["API Layer (Axios)"]
+        BackendAPI["Backend API"]
+    end
+    
+    subgraph Local["📍 Local State (useState)"]
+        CompState["Component State<br/>• Form inputs<br/>• UI toggles<br/>• Modal visibility"]
+    end
+    
+    Global --> Persisted
+    QueryCache --> APILayer
+    APILayer --> BackendAPI
 ```
 
 ### Authentication & Token Refresh Flow
 
+```mermaid
+sequenceDiagram
+    participant User
+    participant AuthContext
+    participant API
+    participant LocalStorage
+
+    User->>AuthContext: login(credentials)
+    AuthContext->>API: POST /auth/login
+    API-->>AuthContext: {access_token, refresh_token, user}
+    AuthContext->>LocalStorage: Store tokens
+    AuthContext-->>User: Authenticated ✓
+
+    Note over AuthContext,API: On 401/422 Response
+    AuthContext->>LocalStorage: Get refresh_token
+    AuthContext->>API: POST /auth/refresh
+    API-->>AuthContext: {new_access_token}
+    AuthContext->>LocalStorage: Update token
+    AuthContext->>API: Retry original request
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                        AUTHENTICATION FLOW                                       │
-└─────────────────────────────────────────────────────────────────────────────────┘
 
-    User                AuthContext              API                 LocalStorage
-     │                       │                    │                       │
-     │  login(credentials)   │                    │                       │
-     │──────────────────────▶│                    │                       │
-     │                       │  POST /auth/login  │                       │
-     │                       │───────────────────▶│                       │
-     │                       │                    │                       │
-     │                       │  {access_token,    │                       │
-     │                       │   refresh_token,   │                       │
-     │                       │   user}            │                       │
-     │                       │◀───────────────────│                       │
-     │                       │                    │                       │
-     │                       │               Store tokens                 │
-     │                       │───────────────────────────────────────────▶│
-     │                       │                    │                       │
-     │     Authenticated     │                    │                       │
-     │◀──────────────────────│                    │                       │
-     │                       │                    │                       │
+### Content Upload Pipeline (AI Processing)
 
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                        TOKEN REFRESH FLOW (on 401/422)                           │
-└─────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+sequenceDiagram
+    participant User
+    participant Form as CreateContentForm
+    participant Hook as useContentUpload
+    participant Backend
+    participant AI as AI Models
 
-     AuthContext              API                 LocalStorage
-          │                    │                       │
-          │  POST /auth/refresh│                       │
-          │  {refresh_token}   │                       │
-          │───────────────────▶│                       │
-          │                    │                       │
-          │  {access_token}    │                       │
-          │◀───────────────────│                       │
-          │                    │                       │
-          │              Update token                  │
-          │───────────────────────────────────────────▶│
-          │                    │                       │
-          │  Retry original    │                       │
-          │  request with      │                       │
-          │  new token         │                       │
-          │───────────────────▶│                       │
-          │                    │                       │
+    User->>Form: Select file + caption
+    Form->>Hook: handleSubmit()
+    
+    rect rgb(240, 248, 255)
+        Note over Hook: Stage 1: Client Compression
+        Hook->>Hook: compressImage()
+    end
+    
+    rect rgb(255, 248, 240)
+        Note over Hook,Backend: Stage 2: Pre-Processing (SSE)
+        Hook->>Backend: uploadsAPI.startPreProcess()
+        Backend-->>Hook: SSE: {stage, progress}
+    end
+    
+    rect rgb(240, 255, 240)
+        Note over Hook,Backend: Stage 3: File Upload
+        Hook->>Backend: postsAPI.createPost(formData)
+        Backend-->>Hook: Upload progress callback
+    end
+    
+    rect rgb(255, 240, 245)
+        Note over Backend,AI: Stage 4: AI Analysis
+        Backend->>AI: Analyze content
+        AI->>AI: Misinformation Detection
+        AI->>AI: Adult Content Check
+        AI->>AI: Fact-Check Claims
+        AI-->>Backend: Analysis results
+        Backend-->>Hook: SSE: Processing complete
+    end
+    
+    Hook-->>User: Success notification
+```
+
+### Fact-Check Verification Pipeline
+
+```mermaid
+flowchart LR
+    subgraph Input["📥 Content Input"]
+        Post["Post/Reel"]
+        Caption["Caption Text"]
+        Media["Image/Video"]
+    end
+
+    subgraph AI["🤖 AI Analysis"]
+        ClaimExtract["Claim Extraction"]
+        FactVerify["Fact Verification"]
+        SourceCheck["Source Validation"]
+        AdultFilter["Adult Content Filter"]
+    end
+
+    subgraph Results["📊 Results"]
+        Verified["✅ Verified"]
+        Disputed["⚠️ Disputed"]
+        Pending["🔄 Pending"]
+        Flagged["🚫 Flagged"]
+    end
+
+    subgraph Actions["🎯 User Actions"]
+        View["View Report"]
+        Approve["Approve/Dispute"]
+        Share["Share Verified"]
+    end
+
+    Post --> ClaimExtract
+    Caption --> ClaimExtract
+    Media --> AdultFilter
+    
+    ClaimExtract --> FactVerify
+    FactVerify --> SourceCheck
+    AdultFilter --> Flagged
+    
+    SourceCheck --> Verified
+    SourceCheck --> Disputed
+    SourceCheck --> Pending
+    
+    Verified --> Actions
+    Disputed --> Actions
 ```
 
 ---
 
 ## 🔧 Complex Component Architectures
 
-### Navbar Component Architecture
+### Navbar Component
 
-The Navbar is a responsive component with distinct desktop and mobile implementations:
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                              NAVBAR COMPONENT                                    │
-│                               (Navbar.jsx)                                       │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────┐    ┌──────────────────────────────────────────┐
-│   DESKTOP VIEW (Left Sidebar)  │    │  MOBILE VIEW (Bottom Navigation)         │
-│   [Screen width ≥ 1200px]      │    │  [Screen width < 1200px]                 │
-│                                 │    │                                          │
-│  ┌───────────────────────────┐ │    │  ┌────────────────────────────────────┐  │
-│  │     StyledNavbar          │ │    │  │        StyledMobileNav             │  │
-│  │     (Fixed Left)          │ │    │  │        (Fixed Bottom)              │  │
-│  │                           │ │    │  │                                    │  │
-│  │  ┌─────────────────────┐  │ │    │  │  ┌──────┬──────┬──────┬──────┐    │  │
-│  │  │       Logo          │  │ │    │  │  │ Home │Explore│ FAB │Reels │    │  │
-│  │  └─────────────────────┘  │ │    │  │  └──────┴──────┴──┬───┴──────┘    │  │
-│  │  ┌─────────────────────┐  │ │    │  │                   │               │  │
-│  │  │   Navigation Items  │  │ │    │  │                   ▼               │  │
-│  │  │  • Home             │  │ │    │  │           ┌──────────────┐        │  │
-│  │  │  • Explore          │  │ │    │  │           │ Actions Sheet│        │  │
-│  │  │  • Reels            │  │ │    │  │           │ • New Post   │        │  │
-│  │  │  • Messages         │  │ │    │  │           │ • New Reel   │        │  │
-│  │  │  • Notifications    │  │ │    │  │           │ • Analytics  │        │  │
-│  │  │  • Profile          │  │ │    │  │           └──────────────┘        │  │
-│  │  │  • Create           │  │ │    │  │                                    │  │
-│  │  └─────────────────────┘  │ │    │  │  ┌────────────────────────────┐   │  │
-│  │  ┌─────────────────────┐  │ │    │  │  │  Processing Indicator      │   │  │
-│  │  │   User Menu         │  │ │    │  │  │  (Border Animation)        │   │  │
-│  │  │  • Theme Toggle     │  │ │    │  │  └────────────────────────────┘   │  │
-│  │  │  • Settings         │  │ │    │  └────────────────────────────────────┘  │
-│  │  │  • Logout           │  │ │    │                                          │
-│  │  └─────────────────────┘  │ │    └──────────────────────────────────────────┘
-│  └───────────────────────────┘ │
-└─────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  SHARED COMPONENTS (Both Views)                                                  │
-│  ┌─────────────────────┐  ┌─────────────────────┐  ┌─────────────────────────┐  │
-│  │  NotificationBell   │  │     User Avatar     │  │  Processing Indicator   │  │
-│  │  (With badge count) │  │  (Profile picture)  │  │  (Upload progress)      │  │
-│  └─────────────────────┘  └─────────────────────┘  └─────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Navbar["Navbar.jsx"]
+        subgraph Desktop["Desktop View (≥1200px)"]
+            DesktopNav["StyledNavbar (Fixed Left)"]
+            Logo["Logo"]
+            NavItems["Navigation Items<br/>• Home<br/>• Explore<br/>• Reels<br/>• Messages<br/>• Notifications<br/>• Profile<br/>• Create"]
+            UserMenu["User Menu<br/>• Theme Toggle<br/>• Settings<br/>• Logout"]
+        end
+        
+        subgraph Mobile["Mobile View (<1200px)"]
+            MobileNav["StyledMobileNav (Fixed Bottom)"]
+            MobileItems["Home | Explore | FAB | Reels"]
+            ActionsSheet["Actions Sheet<br/>• New Post<br/>• New Reel<br/>• Analytics"]
+            ProcessIndicator["Processing Indicator"]
+        end
+    end
+    
+    subgraph Shared["Shared Components"]
+        NotifBell["NotificationBell"]
+        Avatar["User Avatar"]
+        Progress["Processing Status"]
+    end
+    
+    DesktopNav --> Logo
+    Logo --> NavItems
+    NavItems --> UserMenu
+    
+    MobileNav --> MobileItems
+    MobileItems --> ActionsSheet
+    MobileNav --> ProcessIndicator
+    
+    Desktop --> Shared
+    Mobile --> Shared
 ```
 
-### PostCard Component Architecture
+### PostCard Component Structure
 
-PostCard is a compound component with multiple modals and interaction states:
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                          POSTCARD COMPONENT                                      │
-│                         (PostCard/index.jsx)                                     │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  VISUAL ELEMENTS                                                                 │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │  ┌─────────────────────────────────────────────────────────────────────┐ │   │
-│  │  │  HEADER: Avatar │ Username │ Timestamp │ Options (•••)              │ │   │
-│  │  └─────────────────────────────────────────────────────────────────────┘ │   │
-│  │  ┌─────────────────────────────────────────────────────────────────────┐ │   │
-│  │  │                                                                     │ │   │
-│  │  │                       IMAGE / MEDIA                                 │ │   │
-│  │  │                    (Click → PostModal)                              │ │   │
-│  │  │                                                                     │ │   │
-│  │  └─────────────────────────────────────────────────────────────────────┘ │   │
-│  │  ┌─────────────────────────────────────────────────────────────────────┐ │   │
-│  │  │  ACTIONS: [♡ Like]  [💬 Comment]  [↗ Share]    [🔍 Fact-Check]     │ │   │
-│  │  └─────────────────────────────────────────────────────────────────────┘ │   │
-│  │  ┌─────────────────────────────────────────────────────────────────────┐ │   │
-│  │  │  CAPTION + FACT-CHECK BADGE (✓ Verified / ⚠ Disputed / ?)          │ │   │
-│  │  └─────────────────────────────────────────────────────────────────────┘ │   │
-│  │  ┌─────────────────────────────────────────────────────────────────────┐ │   │
-│  │  │  ENGAGEMENT: X likes • Y comments                                   │ │   │
-│  │  └─────────────────────────────────────────────────────────────────────┘ │   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌────────────────────────────────────────┐  ┌────────────────────────────────────┐
-│  MODAL COMPONENTS                      │  │  STATE MANAGEMENT                  │
-│  ┌──────────────────────────────────┐  │  │  ┌──────────────────────────────┐  │
-│  │  PostModal                       │  │  │  │  Like State                  │  │
-│  │  (Full-screen post view)         │  │  │  │  • isLiked                   │  │
-│  └──────────────────────────────────┘  │  │  │  • likeCount                 │  │
-│  ┌──────────────────────────────────┐  │  │  └──────────────────────────────┘  │
-│  │  CommentsModal                   │  │  │  ┌──────────────────────────────┐  │
-│  │  (Threaded comments view)        │  │  │  │  Modal Visibility            │  │
-│  └──────────────────────────────────┘  │  │  │  • showPostModal             │  │
-│  ┌──────────────────────────────────┐  │  │  │  • showCommentsModal         │  │
-│  │  FactCheckModal                  │  │  │  │  • showFactCheckModal        │  │
-│  │  (AI verification results)       │  │  │  │  • showOptionsModal          │  │
-│  │  └─────▶ factCheckAPI            │  │  │  └──────────────────────────────┘  │
-│  └──────────────────────────────────┘  │  │  ┌──────────────────────────────┐  │
-│  ┌──────────────────────────────────┐  │  │  │  Fact-Check Status           │  │
-│  │  PostOptionsModal                │  │  │  │  • status (pending/verified) │  │
-│  │  • Edit  • Delete  • Report      │  │  │  │  • claims[]                  │  │
-│  │  └─────▶ DeleteConfirmModal      │  │  │  └──────────────────────────────┘  │
-│  └──────────────────────────────────┘  │  └────────────────────────────────────┘
-└────────────────────────────────────────┘
-
-  Triggers:
-  ─────────
-  Header (•••)  ───▶  PostOptionsModal
-  Media click   ───▶  PostModal
-  Caption badge ───▶  FactCheckModal
-  Engagement    ───▶  CommentsModal
-  Like button   ───▶  postsAPI.likePost()
-```
-
-### Content Upload Pipeline
-
-The content upload system uses a multi-stage pipeline with SSE for real-time progress:
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                         CONTENT UPLOAD PIPELINE                                  │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-  User                CreateContentForm        useContentUpload         Backend
-   │                        │                        │                     │
-   │  Select file + caption │                        │                     │
-   │───────────────────────▶│                        │                     │
-   │                        │     handleSubmit()     │                     │
-   │                        │───────────────────────▶│                     │
-   │                        │                        │                     │
-   │                        │         ┌──────────────────────────────────┐ │
-   │                        │         │ STAGE 1: CLIENT COMPRESSION      │ │
-   │                        │         │ compressImage()                  │ │
-   │                        │         │ NotificationContext: "Compressing"│ │
-   │                        │         └──────────────────────────────────┘ │
-   │                        │                        │                     │
-   │                        │         ┌──────────────────────────────────┐ │
-   │                        │         │ STAGE 2: PRE-PROCESSING          │ │
-   │                        │         │ uploadsAPI.startPreProcess()     │◀┼───┐
-   │                        │         │                                  │ │   │
-   │                        │         │         ◀── SSE Stream ──        │ │   │
-   │                        │         │   {stage, progress, status}      │ │   │
-   │                        │         │   NotificationContext: updates   │ │   │
-   │                        │         └──────────────────────────────────┘ │
-   │                        │                        │                     │
-   │                        │         ┌──────────────────────────────────┐ │
-   │                        │         │ STAGE 3: FILE UPLOAD             │ │
-   │                        │         │ postsAPI.createPost(formData)    │ │
-   │                        │         │ onUploadProgress callback        │ │
-   │                        │         └──────────────────────────────────┘─┼──▶│
-   │                        │                        │                     │
-   │                        │         ┌──────────────────────────────────┐ │
-   │                        │         │ STAGE 4: BACKEND PROCESSING      │◀┼───┤
-   │                        │         │ ProcessingSSE connection         │ │   │
-   │                        │         │                                  │ │   │
-   │                        │         │         ◀── SSE Stream ──        │ │   │
-   │                        │         │   • AI analysis                  │ │   │
-   │                        │         │   • Fact-check initiation        │ │   │
-   │                        │         │   • Thumbnail generation         │ │   │
-   │                        │         └──────────────────────────────────┘ │
-   │                        │                        │                     │
-   │  Success notification  │◀───────────────────────│                     │
-   │◀───────────────────────│                        │                     │
+```mermaid
+flowchart TB
+    subgraph PostCard["PostCard Component"]
+        Header["Header: Avatar | Username | Timestamp | Options •••"]
+        Media["Image/Media (Click → PostModal)"]
+        Actions["Actions: ♡ Like | 💬 Comment | ↗ Share | 🔍 Fact-Check"]
+        Caption["Caption + Fact-Check Badge"]
+        Engagement["X likes • Y comments"]
+    end
+    
+    subgraph Modals["Modal Components"]
+        PostModal["PostModal<br/>(Full-screen view)"]
+        CommentsModal["CommentsModal<br/>(Threaded comments)"]
+        FactCheckModal["FactCheckModal<br/>(AI verification results)"]
+        OptionsModal["PostOptionsModal<br/>• Edit • Delete • Report"]
+        DeleteModal["DeleteConfirmModal"]
+    end
+    
+    subgraph State["State Management"]
+        LikeState["Like State<br/>• isLiked<br/>• likeCount"]
+        ModalState["Modal Visibility<br/>• showPostModal<br/>• showCommentsModal<br/>• showFactCheckModal"]
+        FactState["Fact-Check Status<br/>• status<br/>• claims[]"]
+    end
+    
+    Header -->|"•••"| OptionsModal
+    Media -->|"click"| PostModal
+    Caption -->|"badge click"| FactCheckModal
+    Engagement -->|"click"| CommentsModal
+    Actions -->|"♡"| LikeState
+    OptionsModal --> DeleteModal
 ```
 
 ### Notification System Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                       NOTIFICATION SYSTEM ARCHITECTURE                           │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  NotificationProvider (context/NotificationContext.jsx)                          │
-│                                                                                  │
-│  ┌─────────────────────────────────────────────────────────────────────────┐    │
-│  │  STATE                                                                   │    │
-│  │  ┌───────────────────┐  ┌───────────────────┐  ┌────────────────────┐   │    │
-│  │  │ Notification Queue│  │Current Notification│  │ Processing State  │   │    │
-│  │  │ (FIFO queue)      │─▶│ (active display)  │  │ (SSE updates)     │   │    │
-│  │  └───────────────────┘  └───────────────────┘  └────────────────────┘   │    │
-│  └─────────────────────────────────────────────────────────────────────────┘    │
-│                                                                                  │
-│  ┌─────────────────────────────────────────────────────────────────────────┐    │
-│  │  DISPLAY LOGIC                                                           │    │
-│  │                           ┌─────────────────┐                            │    │
-│  │                           │   MUI Snackbar  │                            │    │
-│  │                           └────────┬────────┘                            │    │
-│  │                      ┌─────────────┴─────────────┐                       │    │
-│  │                      ▼                           ▼                       │    │
-│  │            ┌─────────────────┐         ┌─────────────────┐              │    │
-│  │            │  Mobile View    │         │  Desktop View   │              │    │
-│  │            │  (Slide from    │         │  (Slide from    │              │    │
-│  │            │   top-center)   │         │   right)        │              │    │
-│  │            └─────────────────┘         └─────────────────┘              │    │
-│  └─────────────────────────────────────────────────────────────────────────┘    │
-│                                                                                  │
-│  ┌─────────────────────────────────────────────────────────────────────────┐    │
-│  │  SSE INTEGRATION                                                         │    │
-│  │  ┌────────────────────┐      ┌────────────────────┐                     │    │
-│  │  │ ProcessingSSEClient│─────▶│useThrottledCallback│                     │    │
-│  │  │ (Real-time updates)│      │ (60fps throttling) │                     │    │
-│  │  └────────────────────┘      └──────────┬─────────┘                     │    │
-│  │                                         │                                │    │
-│  │                                         ▼                                │    │
-│  │                              ┌────────────────────┐                     │    │
-│  │                              │useDebouncedCallback│                     │    │
-│  │                              │ (Mobile debounce)  │                     │    │
-│  │                              └────────────────────┘                     │    │
-│  └─────────────────────────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  NOTIFICATION TYPES (useNotifications hook)                                      │
-│  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌────────────┐│
-│  │ showSuccess │ │ showError   │ │ showWarning │ │ showInfo    │ │processUpdate│
-│  │   (Green)   │ │   (Red)     │ │  (Amber)    │ │  (Blue)     │ │  (SSE)     ││
-│  └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘ └────────────┘│
-└─────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Provider["NotificationProvider"]
+        Queue["Notification Queue (FIFO)"]
+        Current["Current Notification"]
+        ProcessState["Processing State (SSE)"]
+    end
+    
+    subgraph Display["Display Logic"]
+        Snackbar["MUI Snackbar"]
+        MobileView["Mobile View<br/>(Slide from top-center)"]
+        DesktopView["Desktop View<br/>(Slide from right)"]
+    end
+    
+    subgraph SSE["SSE Integration"]
+        SSEClient["ProcessingSSEClient"]
+        Throttle["useThrottledCallback (60fps)"]
+        Debounce["useDebouncedCallback (Mobile)"]
+    end
+    
+    subgraph Types["Notification Types"]
+        Success["showSuccess (Green)"]
+        Error["showError (Red)"]
+        Warning["showWarning (Amber)"]
+        Info["showInfo (Blue)"]
+        Process["processUpdate (SSE)"]
+    end
+    
+    Queue --> Current
+    Current --> Snackbar
+    Snackbar --> MobileView
+    Snackbar --> DesktopView
+    
+    SSEClient --> Throttle
+    Throttle --> Debounce
+    Debounce --> ProcessState
 ```
 
-### Analytics Dashboard Architecture
+### Analytics Dashboard
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                       ANALYTICS DASHBOARD ARCHITECTURE                           │
-│                          (pages/Analytics/index.jsx)                             │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  DATA FETCHING (React Query)                                                     │
-│  ┌─────────────────────┐  ┌───────────────────┐  ┌───────────────────────────┐  │
-│  │  getUserAnalytics   │  │   getUserGrowth   │  │   getTrendingContent      │  │
-│  │  (30-day metrics)   │  │   (Growth data)   │  │   (Trending posts/reels)  │  │
-│  └──────────┬──────────┘  └─────────┬─────────┘  └─────────────┬─────────────┘  │
-└─────────────┼───────────────────────┼───────────────────────────┼───────────────┘
-              │                       │                           │
-              ▼                       ▼                           ▼
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  UI COMPONENTS                                                                   │
-│                                                                                  │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │  STAT CARDS (Top Row)                                                     │   │
-│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐│   │
-│  │  │Total Posts│ │ Total   │ │ Total   │ │ Total    │ │ Fact-Check       ││   │
-│  │  │          │ │ Reels   │ │ Likes   │ │ Comments │ │ Accuracy         ││   │
-│  │  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────────────┘│   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
-│                                                                                  │
-│  ┌──────────────────────────────┐  ┌────────────────────────────────────────┐   │
-│  │  ENGAGEMENT CHART            │  │  GROWTH CHART                          │   │
-│  │  (@mui/x-charts)             │  │  (@mui/x-charts)                       │   │
-│  │  ┌────────────────────────┐  │  │  ┌────────────────────────────────┐   │   │
-│  │  │     Line/Bar Chart     │  │  │  │        Line Chart              │   │   │
-│  │  │  • Likes over time     │  │  │  │  • Followers growth            │   │   │
-│  │  │  • Comments over time  │  │  │  │  • Views growth                │   │   │
-│  │  │  • Views over time     │  │  │  │  • Engagement rate             │   │   │
-│  │  └────────────────────────┘  │  │  └────────────────────────────────┘   │   │
-│  └──────────────────────────────┘  └────────────────────────────────────────┘   │
-│                                                                                  │
-│  ┌──────────────────────────────┐  ┌────────────────────────────────────────┐   │
-│  │  CONTENT DISTRIBUTION        │  │  FACT-CHECK STATS                      │   │
-│  │  ┌────────────────────────┐  │  │  ┌────────────────────────────────┐   │   │
-│  │  │      Pie Chart         │  │  │  │  • Verified posts count        │   │   │
-│  │  │  • Posts vs Reels      │  │  │  │  • Disputed posts count        │   │   │
-│  │  │  • By category         │  │  │  │  • Pending reviews             │   │   │
-│  │  └────────────────────────┘  │  │  │  • Accuracy percentage         │   │   │
-│  └──────────────────────────────┘  │  └────────────────────────────────┘   │   │
-│                                    └────────────────────────────────────────┘   │
-│                                                                                  │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │  TRENDING CONTENT                                                         │   │
-│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐       │   │
-│  │  │ Post #1  │ │ Post #2  │ │ Reel #1  │ │ Post #3  │ │ Reel #2  │ ...  │   │
-│  │  └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘       │   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph DataFetch["Data Fetching (React Query)"]
+        UserAnalytics["getUserAnalytics<br/>(30-day metrics)"]
+        UserGrowth["getUserGrowth<br/>(Growth data)"]
+        Trending["getTrendingContent<br/>(Trending posts/reels)"]
+    end
+    
+    subgraph StatCards["Stat Cards (Top Row)"]
+        Posts["Total Posts"]
+        Reels["Total Reels"]
+        Likes["Total Likes"]
+        Comments["Total Comments"]
+        Accuracy["Fact-Check Accuracy"]
+    end
+    
+    subgraph Charts["Charts (@mui/x-charts)"]
+        EngagementChart["Engagement Chart<br/>• Likes over time<br/>• Comments over time<br/>• Views over time"]
+        GrowthChart["Growth Chart<br/>• Followers growth<br/>• Views growth<br/>• Engagement rate"]
+        DistChart["Content Distribution<br/>• Posts vs Reels<br/>• By category"]
+        FactStats["Fact-Check Stats<br/>• Verified count<br/>• Disputed count<br/>• Pending reviews"]
+    end
+    
+    subgraph TrendingSection["Trending Content"]
+        TrendingItems["Post #1 | Post #2 | Reel #1 | ..."]
+    end
+    
+    DataFetch --> StatCards
+    DataFetch --> Charts
+    DataFetch --> TrendingSection
 ```
 
 ### Reels Player Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                          REELS PLAYER ARCHITECTURE                               │
-│                            (pages/Reels/index.jsx)                               │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│  FULL-SCREEN CONTAINER                                                           │
-│  ┌──────────────────────────────────────────────────────────────────────────┐   │
-│  │                                                                          │   │
-│  │  ┌────────────────────────────────────────────────────────────────────┐  │   │
-│  │  │                                                                    │  │   │
-│  │  │                         VIDEO PLAYER                               │  │   │
-│  │  │                                                                    │  │   │
-│  │  │    ┌──────────────────────────────────────────────────────────┐   │  │   │
-│  │  │    │                                                          │   │  │   │
-│  │  │    │                    <video> element                       │   │  │   │
-│  │  │    │                                                          │   │  │   │
-│  │  │    │                    (Tap to play/pause)                   │   │  │   │
-│  │  │    │                    (Double-tap to like)                  │   │  │   │
-│  │  │    │                                                          │   │  │   │
-│  │  │    └──────────────────────────────────────────────────────────┘   │  │   │
-│  │  │                                                                    │  │   │
-│  │  │    ┌──────────────────────────────────────────────────────────┐   │  │   │
-│  │  │    │  PROGRESS BAR (bottom)                                   │   │  │   │
-│  │  │    └──────────────────────────────────────────────────────────┘   │  │   │
-│  │  │                                                                    │  │   │
-│  │  └────────────────────────────────────────────────────────────────────┘  │   │
-│  │                                                                          │   │
-│  │  ┌─────────────────────┐                    ┌────────────────────────┐  │   │
-│  │  │  BOTTOM-LEFT INFO   │                    │  RIGHT-SIDE ACTIONS    │  │   │
-│  │  │  • @username        │                    │  ┌──────────────────┐  │  │   │
-│  │  │  • Caption          │                    │  │   ♡ Like         │  │  │   │
-│  │  │  • #hashtags        │                    │  │   (count)        │  │  │   │
-│  │  │  • 🎵 Audio         │                    │  ├──────────────────┤  │  │   │
-│  │  └─────────────────────┘                    │  │   💬 Comments    │  │  │   │
-│  │                                             │  │   (count)        │  │  │   │
-│  │                                             │  ├──────────────────┤  │  │   │
-│  │                                             │  │   ↗ Share        │  │  │   │
-│  │                                             │  ├──────────────────┤  │  │   │
-│  │                                             │  │   🤖 AI Chat     │  │  │   │
-│  │                                             │  └──────────────────┘  │  │   │
-│  │                                             └────────────────────────┘  │   │
-│  └──────────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────────┘
-
-┌──────────────────────────────┐  ┌──────────────────────────────────────────────┐
-│  NAVIGATION & STATE          │  │  OVERLAYS (Slides from right/bottom)         │
-│  ┌────────────────────────┐  │  │  ┌────────────────────────────────────────┐  │
-│  │  Infinite Scroll       │  │  │  │  Comments Bottom Sheet                 │  │
-│  │  (Vertical snap)       │  │  │  │  • Threaded comments                   │  │
-│  ├────────────────────────┤  │  │  │  • AI suggestions                      │  │
-│  │  Video Preloading      │  │  │  │  • Add comment input                   │  │
-│  │  (Next 2 videos)       │  │  │  └────────────────────────────────────────┘  │
-│  ├────────────────────────┤  │  │  ┌────────────────────────────────────────┐  │
-│  │  State:                │  │  │  │  AI Chat Interface                     │  │
-│  │  • currentIndex        │  │  │  │  • Ask questions about reel            │  │
-│  │  • isMuted (global)    │  │  │  │  • Get AI insights                     │  │
-│  │  • isPlaying           │  │  │  │  • Fact-check claims                   │  │
-│  │  • progress            │  │  │  └────────────────────────────────────────┘  │
-│  └────────────────────────┘  │  │  ┌────────────────────────────────────────┐  │
-│                              │  │  │  Share Options                         │  │
-│  GESTURES:                   │  │  │  • Copy link                           │  │
-│  • Swipe up: Next reel       │  │  │  • Share to...                         │  │
-│  • Swipe down: Previous reel │  │  └────────────────────────────────────────┘  │
-│  • Tap: Play/pause           │  └──────────────────────────────────────────────┘
-│  • Double-tap: Like          │
-│  • Long-press: Options       │
-└──────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Container["Full-Screen Container"]
+        subgraph VideoPlayer["Video Player"]
+            Video["<video> element"]
+            ProgressBar["Progress Bar"]
+        end
+        
+        subgraph LeftInfo["Bottom-Left Info"]
+            Username["@username"]
+            Caption["Caption"]
+            Hashtags["#hashtags"]
+            Audio["🎵 Audio"]
+        end
+        
+        subgraph RightActions["Right-Side Actions"]
+            Like["♡ Like (count)"]
+            Comment["💬 Comments (count)"]
+            Share["↗ Share"]
+            AIChat["🤖 AI Chat"]
+        end
+    end
+    
+    subgraph Navigation["Navigation & State"]
+        InfiniteScroll["Infinite Scroll (Vertical snap)"]
+        Preload["Video Preloading (Next 2)"]
+        StateVars["State:<br/>• currentIndex<br/>• isMuted<br/>• isPlaying<br/>• progress"]
+    end
+    
+    subgraph Overlays["Overlay Panels"]
+        CommentsSheet["Comments Bottom Sheet"]
+        AIChatInterface["AI Chat Interface"]
+        ShareOptions["Share Options"]
+    end
+    
+    subgraph Gestures["Touch Gestures"]
+        SwipeUp["Swipe Up: Next"]
+        SwipeDown["Swipe Down: Previous"]
+        Tap["Tap: Play/Pause"]
+        DoubleTap["Double-tap: Like"]
+        LongPress["Long-press: Options"]
+    end
+    
+    RightActions --> Overlays
+    Gestures --> VideoPlayer
 ```
 
-### Route Protection
+---
 
-| Route | Type | Description |
-|-------|------|-------------|
-| `/` | Public | Landing page |
-| `/login` | Public | Redirects to `/feed` if authenticated |
-| `/register` | Public | Redirects to `/feed` if authenticated |
-| `/privacy` | Public | Privacy policy page |
-| `/stats` | Public | Platform statistics |
-| `/feed` | Protected | Following feed |
-| `/explore` | Protected | Content discovery |
-| `/reels` | Protected | Short-form videos |
-| `/create/post` | Protected | Create new post |
-| `/create/reel` | Protected | Create new reel |
-| `/profile/:username` | Protected | User profile |
-| `/analytics` | Protected | User analytics |
-| `/fact-check/:type/:id` | Protected | Fact-check dashboard |
+## 🛤️ Route Protection
+
+| Route                     | Type      | Description              |
+| ------------------------- | --------- | ------------------------ |
+| `/`                       | Public    | Landing page             |
+| `/login`                  | Public    | Redirects if authenticated |
+| `/register`               | Public    | Redirects if authenticated |
+| `/privacy`                | Public    | Privacy policy page      |
+| `/stats`                  | Public    | Platform statistics      |
+| `/feed`                   | Protected | Following feed           |
+| `/explore`                | Protected | Content discovery        |
+| `/reels`                  | Protected | Short-form videos        |
+| `/create/post`            | Protected | Create new post          |
+| `/create/reel`            | Protected | Create new reel          |
+| `/profile/:username`      | Protected | User profile             |
+| `/analytics`              | Protected | User analytics           |
+| `/fact-check/:type/:id`   | Protected | Fact-check dashboard     |
 
 ---
 
 ## 🛠️ Installation
 
 ### Prerequisites
+
 - **Node.js** 18+
 - **npm** 9+
 - Backend server running on `http://localhost:5000`
@@ -819,13 +661,13 @@ The app will be available at **http://localhost:3000**
 
 ### Available Scripts
 
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start development server with HMR |
-| `npm run build` | Build for production (outputs to `dist/`) |
-| `npm run preview` | Preview production build locally |
-| `npm run start` | Serve production build with `serve` |
-| `npm run lint` | Run Biome linter with auto-fix |
+| Script            | Description                           |
+| ----------------- | ------------------------------------- |
+| `npm run dev`     | Start development server with HMR     |
+| `npm run build`   | Build for production (outputs to `dist/`) |
+| `npm run preview` | Preview production build locally      |
+| `npm run start`   | Serve production build with `serve`   |
+| `npm run lint`    | Run Biome linter with auto-fix        |
 
 ---
 
@@ -875,97 +717,97 @@ All API functions are exported from `src/services/api.jsx`:
 
 ### Authentication (`authAPI`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `register(data)` | `POST /auth/register` | Create new account |
-| `login(data)` | `POST /auth/login` | Authenticate user |
-| `refresh(token)` | `POST /auth/refresh` | Refresh access token |
-| `logout(token)` | `POST /auth/logout` | Revoke refresh token |
-| `getCurrentUser()` | `GET /auth/me` | Get authenticated user |
-| `getPasswordRequirements()` | `GET /auth/password-requirements` | Get password rules |
+| Method                        | Endpoint                         | Description            |
+| ----------------------------- | -------------------------------- | ---------------------- |
+| `register(data)`              | `POST /auth/register`            | Create new account     |
+| `login(data)`                 | `POST /auth/login`               | Authenticate user      |
+| `refresh(token)`              | `POST /auth/refresh`             | Refresh access token   |
+| `logout(token)`               | `POST /auth/logout`              | Revoke refresh token   |
+| `getCurrentUser()`            | `GET /auth/me`                   | Get authenticated user |
+| `getPasswordRequirements()`   | `GET /auth/password-requirements` | Get password rules    |
 
 ### Users (`usersAPI`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `getUserProfile(username)` | `GET /users/:username` | Get user profile |
-| `getUserPosts(username, page, perPage)` | `GET /users/:username/posts` | Get user's posts |
-| `getUserReels(username, page, perPage)` | `GET /users/:username/reels` | Get user's reels |
-| `aiSearchPosts(username, query)` | `POST /users/:username/ai-search` | AI-powered post search |
-| `uploadProfilePicture(formData)` | `POST /users/profile-picture` | Upload avatar |
-| `deleteProfilePicture()` | `DELETE /users/profile-picture` | Remove avatar |
-| `updateProfile(data)` | `PUT /users/profile` | Update profile info |
+| Method                              | Endpoint                      | Description           |
+| ----------------------------------- | ----------------------------- | --------------------- |
+| `getUserProfile(username)`          | `GET /users/:username`        | Get user profile      |
+| `getUserPosts(username, page)`      | `GET /users/:username/posts`  | Get user's posts      |
+| `getUserReels(username, page)`      | `GET /users/:username/reels`  | Get user's reels      |
+| `aiSearchPosts(username, query)`    | `POST /users/:username/ai-search` | AI-powered search |
+| `uploadProfilePicture(formData)`    | `POST /users/profile-picture` | Upload avatar         |
+| `deleteProfilePicture()`            | `DELETE /users/profile-picture` | Remove avatar       |
+| `updateProfile(data)`               | `PUT /users/profile`          | Update profile info   |
 
 ### Posts (`postsAPI`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `createPost(formData, onProgress)` | `POST /posts/` | Create post with image |
-| `getPosts(page)` | `GET /posts/?page=` | List all posts |
-| `getPost(postId)` | `GET /posts/:id` | Get single post |
-| `deletePost(postId)` | `DELETE /posts/:id` | Delete post |
-| `likePost(postId)` | `POST /posts/:id/like` | Like a post |
-| `unlikePost(postId)` | `POST /posts/:id/unlike` | Unlike a post |
-| `addComment(postId, text)` | `POST /posts/:id/comments` | Add comment |
-| `getComments(postId, page, perPage)` | `GET /posts/:id/comments` | Get comments |
-| `deleteComment(commentId)` | `DELETE /posts/comments/:id` | Delete comment |
-| `getCommentSuggestions(postId)` | `GET /posts/:id/comment-suggestions` | AI comment suggestions |
+| Method                        | Endpoint                       | Description              |
+| ----------------------------- | ------------------------------ | ------------------------ |
+| `createPost(formData)`        | `POST /posts/`                 | Create post with image   |
+| `getPosts(page)`              | `GET /posts/?page=`            | List all posts           |
+| `getPost(postId)`             | `GET /posts/:id`               | Get single post          |
+| `deletePost(postId)`          | `DELETE /posts/:id`            | Delete post              |
+| `likePost(postId)`            | `POST /posts/:id/like`         | Like a post              |
+| `unlikePost(postId)`          | `POST /posts/:id/unlike`       | Unlike a post            |
+| `addComment(postId, text)`    | `POST /posts/:id/comments`     | Add comment              |
+| `getComments(postId, page)`   | `GET /posts/:id/comments`      | Get comments             |
+| `deleteComment(commentId)`    | `DELETE /posts/comments/:id`   | Delete comment           |
+| `getCommentSuggestions(id)`   | `GET /posts/:id/comment-suggestions` | AI comment suggestions |
 
 ### Reels (`reelsAPI`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `createReel(formData, onProgress)` | `POST /reels/` | Create reel with video |
-| `getReels(page)` | `GET /reels/?page=` | List all reels |
-| `getReel(reelId)` | `GET /reels/:id` | Get single reel |
-| `deleteReel(reelId)` | `DELETE /reels/:id` | Delete reel |
-| `likeReel(reelId)` | `POST /reels/:id/like` | Like a reel |
-| `unlikeReel(reelId)` | `POST /reels/:id/unlike` | Unlike a reel |
-| `chat(reelId, message, history)` | `POST /reels/:id/chat` | AI chat about reel |
-| `getChatInsights(reelId)` | `GET /reels/:id/chat/insights` | Get AI insights |
+| Method                        | Endpoint                    | Description         |
+| ----------------------------- | --------------------------- | ------------------- |
+| `createReel(formData)`        | `POST /reels/`              | Create reel         |
+| `getReels(page)`              | `GET /reels/?page=`         | List all reels      |
+| `getReel(reelId)`             | `GET /reels/:id`            | Get single reel     |
+| `deleteReel(reelId)`          | `DELETE /reels/:id`         | Delete reel         |
+| `likeReel(reelId)`            | `POST /reels/:id/like`      | Like a reel         |
+| `unlikeReel(reelId)`          | `POST /reels/:id/unlike`    | Unlike a reel       |
+| `chat(reelId, message)`       | `POST /reels/:id/chat`      | AI chat about reel  |
+| `getChatInsights(reelId)`     | `GET /reels/:id/chat/insights` | Get AI insights  |
 
 ### Social (`socialAPI`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `followUser(username)` | `POST /social/follow/:username` | Follow user |
-| `unfollowUser(username)` | `POST /social/unfollow/:username` | Unfollow user |
-| `getFollowers(username, page)` | `GET /social/followers/:username` | Get followers list |
-| `getFollowing(username, page)` | `GET /social/following/:username` | Get following list |
-| `getFeed(page)` | `GET /social/feed` | Get following feed |
-| `getExplore(page)` | `GET /social/explore` | Get explore content |
+| Method                        | Endpoint                      | Description          |
+| ----------------------------- | ----------------------------- | -------------------- |
+| `followUser(username)`        | `POST /social/follow/:username` | Follow user        |
+| `unfollowUser(username)`      | `POST /social/unfollow/:username` | Unfollow user    |
+| `getFollowers(username, page)` | `GET /social/followers/:username` | Get followers    |
+| `getFollowing(username, page)` | `GET /social/following/:username` | Get following    |
+| `getFeed(page)`               | `GET /social/feed`            | Get following feed   |
+| `getExplore(page)`            | `GET /social/explore`         | Get explore content  |
 
 ### Fact-Check (`factCheckAPI`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `checkPost(postId)` | `POST /fact-check/post/:id` | Start fact-check |
-| `checkReel(reelId)` | `POST /fact-check/reel/:id` | Start fact-check |
-| `getPostFactCheckStatus(postId)` | `GET /fact-check/post/:id/status` | Get status |
-| `getReelFactCheckStatus(reelId)` | `GET /fact-check/reel/:id/status` | Get status |
-| `approvePost(postId, action)` | `POST /fact-check/post/:id/approve` | User action |
-| `approveReel(reelId, action)` | `POST /fact-check/reel/:id/approve` | User action |
-| `getMyReports()` | `GET /fact-check/my-reports` | Get user's reports |
+| Method                           | Endpoint                        | Description      |
+| -------------------------------- | ------------------------------- | ---------------- |
+| `checkPost(postId)`              | `POST /fact-check/post/:id`     | Start fact-check |
+| `checkReel(reelId)`              | `POST /fact-check/reel/:id`     | Start fact-check |
+| `getPostFactCheckStatus(postId)` | `GET /fact-check/post/:id/status` | Get status     |
+| `getReelFactCheckStatus(reelId)` | `GET /fact-check/reel/:id/status` | Get status     |
+| `approvePost(postId, action)`    | `POST /fact-check/post/:id/approve` | User action  |
+| `approveReel(reelId, action)`    | `POST /fact-check/reel/:id/approve` | User action  |
+| `getMyReports()`                 | `GET /fact-check/my-reports`    | Get user's reports |
 
 ### Analytics (`analyticsAPI`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `getUserAnalytics(userId, days)` | `GET /analytics/user/:id` | User stats |
-| `getUserGrowth(userId, days)` | `GET /analytics/user/:id/growth` | Growth metrics |
-| `getPlatformStats()` | `GET /analytics/platform` | Platform-wide stats |
-| `getTrendingContent(type, limit)` | `GET /analytics/trending` | Trending content |
-| `getFactCheckStats(days)` | `GET /analytics/fact-check-stats` | Fact-check metrics |
+| Method                          | Endpoint                       | Description          |
+| ------------------------------- | ------------------------------ | -------------------- |
+| `getUserAnalytics(userId, days)` | `GET /analytics/user/:id`     | User stats           |
+| `getUserGrowth(userId, days)`   | `GET /analytics/user/:id/growth` | Growth metrics     |
+| `getPlatformStats()`            | `GET /analytics/platform`      | Platform-wide stats  |
+| `getTrendingContent(type)`      | `GET /analytics/trending`      | Trending content     |
+| `getFactCheckStats(days)`       | `GET /analytics/fact-check-stats` | Fact-check metrics |
 
 ### Notifications (`notificationsAPI`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `getNotifications(page, perPage, unreadOnly)` | `GET /notifications` | Get notifications |
-| `getUnreadCount()` | `GET /notifications/unread-count` | Unread count |
-| `markAsRead(id)` | `PUT /notifications/:id/read` | Mark as read |
-| `markAllAsRead()` | `PUT /notifications/mark-all-read` | Mark all read |
-| `deleteNotification(id)` | `DELETE /notifications/:id` | Delete notification |
+| Method                              | Endpoint                         | Description       |
+| ----------------------------------- | -------------------------------- | ----------------- |
+| `getNotifications(page, perPage)`   | `GET /notifications`             | Get notifications |
+| `getUnreadCount()`                  | `GET /notifications/unread-count` | Unread count     |
+| `markAsRead(id)`                    | `PUT /notifications/:id/read`    | Mark as read      |
+| `markAllAsRead()`                   | `PUT /notifications/mark-all-read` | Mark all read   |
+| `deleteNotification(id)`            | `DELETE /notifications/:id`      | Delete notification |
 
 ---
 
@@ -973,49 +815,49 @@ All API functions are exported from `src/services/api.jsx`:
 
 ### Core Components
 
-| Component | Location | Description |
-|-----------|----------|-------------|
-| `PostCard` | `components/PostCard/` | Post display with all modals |
-| `Navbar` | `components/Navbar.jsx` | Responsive navigation (desktop sidebar + mobile bottom nav) |
-| `NotificationBell` | `components/NotificationBell.jsx` | Notification dropdown with badge |
-| `AuthForm` | `components/AuthForm.jsx` | Unified login/register form |
-| `CreateContentForm` | `components/CreateContentForm.jsx` | Post/Reel creation with AI preview |
-| `CommentSection` | `components/CommentSection.jsx` | Threaded comments with AI suggestions |
-| `EditProfileModal` | `components/EditProfileModal.jsx` | Profile editing dialog |
-| `AIConsentModal` | `components/AIConsentModal.jsx` | AI processing consent dialog |
-| `InstallPWA` | `components/InstallPWA.jsx` | PWA install banner |
+| Component           | Location                        | Description                              |
+| ------------------- | ------------------------------- | ---------------------------------------- |
+| `PostCard`          | `components/PostCard/`          | Post display with all modals             |
+| `Navbar`            | `components/Navbar.jsx`         | Responsive navigation                    |
+| `NotificationBell`  | `components/NotificationBell.jsx` | Notification dropdown with badge       |
+| `AuthForm`          | `components/AuthForm.jsx`       | Unified login/register form              |
+| `CreateContentForm` | `components/CreateContentForm.jsx` | Post/Reel creation with AI preview    |
+| `CommentSection`    | `components/CommentSection.jsx` | Threaded comments with AI suggestions    |
+| `EditProfileModal`  | `components/EditProfileModal.jsx` | Profile editing dialog                 |
+| `AIConsentModal`    | `components/AIConsentModal.jsx` | AI processing consent dialog             |
+| `InstallPWA`        | `components/InstallPWA.jsx`     | PWA install banner                       |
 
 ### Feedback Components
 
-| Component | Description |
-|-----------|-------------|
-| `LoadingScreen` | Full-page loading indicator |
-| `Skeleton` | Multiple skeleton variants for lazy loading |
-| `Spinner` | Inline loading spinner |
-| `EmptyState` | Empty content placeholder |
-| `ErrorBoundary` | Error handling wrapper |
-| `ProcessingTracker` | Upload progress with SSE |
+| Component           | Description                  |
+| ------------------- | ---------------------------- |
+| `LoadingScreen`     | Full-page loading indicator  |
+| `Skeleton`          | Skeleton loading variants    |
+| `Spinner`           | Inline loading spinner       |
+| `EmptyState`        | Empty content placeholder    |
+| `ErrorBoundary`     | Error handling wrapper       |
+| `ProcessingTracker` | Upload progress with SSE     |
 
 ### Mobile Components
 
-| Component | Description |
-|-----------|-------------|
-| `MobileBottomSheet` | iOS-style bottom sheet modal |
-| `BottomSheetOption` | Bottom sheet menu item |
-| `BottomSheetDivider` | Bottom sheet separator |
+| Component            | Description               |
+| -------------------- | ------------------------- |
+| `MobileBottomSheet`  | iOS-style bottom sheet    |
+| `BottomSheetOption`  | Bottom sheet menu item    |
+| `BottomSheetDivider` | Bottom sheet separator    |
 
 ---
 
 ## 🪝 Custom Hooks
 
-| Hook | File | Description |
-|------|------|-------------|
-| `useAuthForm` | `hooks/useAuthForm.js` | Form handling for login/register with validation |
-| `useContentUpload` | `hooks/useContentUpload.js` | Upload management with SSE progress tracking |
-| `useInfiniteContent` | `hooks/useInfiniteContent.js` | Infinite scroll with TanStack Query |
-| `useLocalStorage` | `hooks/useLocalStorage.js` | Persisted state with localStorage |
-| `useImmersiveNavToggle` | `hooks/useImmersiveNavToggle.js` | Show/hide navbar on scroll |
-| `useThemeTokens` | `hooks/useThemeTokens.js` | Easy access to theme values |
+| Hook                     | File                          | Description                          |
+| ------------------------ | ----------------------------- | ------------------------------------ |
+| `useAuthForm`            | `hooks/useAuthForm.js`        | Form handling with validation        |
+| `useContentUpload`       | `hooks/useContentUpload.js`   | Upload with SSE progress tracking    |
+| `useInfiniteContent`     | `hooks/useInfiniteContent.js` | Infinite scroll with TanStack Query  |
+| `useLocalStorage`        | `hooks/useLocalStorage.js`    | Persisted state with localStorage    |
+| `useImmersiveNavToggle`  | `hooks/useImmersiveNavToggle.js` | Show/hide navbar on scroll        |
+| `useThemeTokens`         | `hooks/useThemeTokens.js`     | Easy access to theme values          |
 
 ### Usage Example
 
@@ -1054,15 +896,15 @@ import { useAuth } from '../context/AuthContext';
 const { user, isAuthenticated, loading, login, register, logout, updateUser } = useAuth();
 ```
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `user` | `object \| null` | Current user object |
-| `isAuthenticated` | `boolean` | Authentication status |
-| `loading` | `boolean` | Initial auth check loading |
-| `login(credentials)` | `function` | Login method |
-| `register(data)` | `function` | Registration method |
-| `logout()` | `function` | Logout method |
-| `updateUser(user)` | `function` | Update user state |
+| Property              | Type               | Description            |
+| --------------------- | ------------------ | ---------------------- |
+| `user`                | `object \| null`   | Current user object    |
+| `isAuthenticated`     | `boolean`          | Authentication status  |
+| `loading`             | `boolean`          | Initial auth loading   |
+| `login(credentials)`  | `function`         | Login method           |
+| `register(data)`      | `function`         | Registration method    |
+| `logout()`            | `function`         | Logout method          |
+| `updateUser(user)`    | `function`         | Update user state      |
 
 ### NotificationContext
 
@@ -1096,14 +938,14 @@ const { mode, toggleDarkMode } = useThemeContext();
 
 The theme uses a modern AI + Social Media color palette:
 
-| Color | Hex | Usage |
-|-------|-----|-------|
-| **Primary** | `#8B5CF6` (Deep Purple) | AI/Intelligence features |
-| **Secondary** | `#EC4899` (Vibrant Pink) | Social/Energy elements |
-| **Info** | `#3B82F6` (Electric Blue) | Tech/Trust indicators |
-| **Success** | `#10B981` (Emerald) | Verified/Positive states |
-| **Warning** | `#F59E0B` (Amber) | Pending/Caution states |
-| **Error** | `#F43F5E` (Rose) | Critical/Error states |
+| Color         | Hex       | Usage                     |
+| ------------- | --------- | ------------------------- |
+| **Primary**   | `#8B5CF6` | AI/Intelligence features  |
+| **Secondary** | `#EC4899` | Social/Energy elements    |
+| **Info**      | `#3B82F6` | Tech/Trust indicators     |
+| **Success**   | `#10B981` | Verified/Positive states  |
+| **Warning**   | `#F59E0B` | Pending/Caution states    |
+| **Error**     | `#F43F5E` | Critical/Error states     |
 
 ### Using Theme Tokens
 
@@ -1114,9 +956,9 @@ Always use theme tokens instead of hardcoded values:
 <Box sx={{
   color: 'text.primary',
   bgcolor: 'background.paper',
-  borderRadius: 2,           // theme.shape.borderRadius * 2
-  p: 2,                      // theme.spacing(2)
-  border: 1,                 // 1px
+  borderRadius: 2,
+  p: 2,
+  border: 1,
   borderColor: 'divider',
 }}>
 
@@ -1152,46 +994,10 @@ D.E.M.N is a fully-featured Progressive Web App:
 ### Manifest Configuration
 
 The PWA manifest (`vite.config.js`) includes:
+
 - App icons (72x72 to 512x512, including maskable)
 - App shortcuts for quick actions
 - Offline caching with Workbox
-
----
-
-## 🧪 Development Guidelines
-
-### Code Style
-
-1. **Use MUI components** instead of raw HTML:
-   - `<Box>` instead of `<div>`
-   - `<Typography>` instead of `<h1>`, `<p>`, `<span>`
-   - `<Button>` instead of `<button>`
-   - `<TextField>` instead of `<input>`
-
-2. **Never create CSS files** - Use `sx` prop or `styled()`:
-   ```jsx
-   import { styled } from '@mui/material/styles';
-
-   const StyledCard = styled(Card)(({ theme }) => ({
-     padding: theme.spacing(2),
-     '&:hover': {
-       boxShadow: theme.shadows[4],
-     },
-   }));
-   ```
-
-3. **Always use theme tokens** for colors, spacing, and sizing
-
-4. **Run linter** before committing:
-   ```bash
-   npm run lint
-   ```
-
-### File Naming
-
-- Components: `PascalCase.jsx` (e.g., `PostCard.jsx`)
-- Hooks: `camelCase.js` with `use` prefix (e.g., `useAuthForm.js`)
-- Utilities: `camelCase.js` (e.g., `dateUtils.js`)
 
 ---
 
@@ -1225,6 +1031,7 @@ npx serve -s dist -l 3000
 ### Environment Setup
 
 Ensure production environment has:
+
 - `VITE_BACKEND_URL` - Backend API URL
 - `VITE_API_URL` - Full API path (optional, derived from BACKEND_URL)
 
@@ -1232,26 +1039,16 @@ Ensure production environment has:
 
 ## 🌐 Browser Support
 
-| Browser | Support |
-|---------|---------|
-| Chrome/Edge | Latest |
-| Firefox | Latest |
-| Safari | Latest |
-| iOS Safari | Latest |
-| Chrome Mobile | Latest |
-
----
-
-## 📄 License
-
-Private project - All rights reserved.
-
----
-
-## 🤝 Contributing
-
-This is a private project. For questions or issues, contact the development team.
+| Browser       | Support |
+| ------------- | ------- |
+| Chrome/Edge   | Latest  |
+| Firefox       | Latest  |
+| Safari        | Latest  |
+| iOS Safari    | Latest  |
+| Chrome Mobile | Latest  |
 
 ---
 
 **Built with ❤️ using Vite + React + MUI**
+
+**Empowering users to combat misinformation, one post at a time.**
