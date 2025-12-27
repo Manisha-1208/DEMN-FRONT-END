@@ -6,7 +6,15 @@
 
 ---
 
-## 🎯 Mission
+## � Demo
+
+> **AI powered social media platform that protects users from Misinformation, Fake News, and Fake Narratives.**
+
+[![Watch Demo](https://img.shields.io/badge/▶_Watch_Demo-0078D4?style=for-the-badge&logo=microsoftonedrive&logoColor=white)](https://1drv.ms/v/c/d4f32caef28c1a97/IQDgfcOR8HepTbhV9_muifqhAdeYDGL8rE8HB8TimQ4gUOo?e=wzbZey)
+
+---
+
+## �🎯 Mission
 
 In an era of rampant misinformation, D.E.M.N provides a social media experience where:
 
