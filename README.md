@@ -200,34 +200,26 @@ sequenceDiagram
     User->>Form: Select file + caption
     Form->>Hook: handleSubmit()
     
-    rect rgb(240, 248, 255)
-        Note over Hook: Stage 1: Client Compression
-        Hook->>Hook: compressImage()
-    end
+    Note over Hook: 📦 Stage 1: Client Compression
+    Hook->>Hook: compressImage()
     
-    rect rgb(255, 248, 240)
-        Note over Hook,Backend: Stage 2: Pre-Processing (SSE)
-        Hook->>Backend: uploadsAPI.startPreProcess()
-        Backend-->>Hook: SSE: {stage, progress}
-    end
+    Note over Hook,Backend: 📤 Stage 2: Pre-Processing (SSE)
+    Hook->>Backend: uploadsAPI.startPreProcess()
+    Backend-->>Hook: SSE: {stage, progress}
     
-    rect rgb(240, 255, 240)
-        Note over Hook,Backend: Stage 3: File Upload
-        Hook->>Backend: postsAPI.createPost(formData)
-        Backend-->>Hook: Upload progress callback
-    end
+    Note over Hook,Backend: ⬆️ Stage 3: File Upload
+    Hook->>Backend: postsAPI.createPost(formData)
+    Backend-->>Hook: Upload progress callback
     
-    rect rgb(255, 240, 245)
-        Note over Backend,AI: Stage 4: AI Analysis
-        Backend->>AI: Analyze content
-        AI->>AI: Misinformation Detection
-        AI->>AI: Adult Content Check
-        AI->>AI: Fact-Check Claims
-        AI-->>Backend: Analysis results
-        Backend-->>Hook: SSE: Processing complete
-    end
+    Note over Backend,AI: 🤖 Stage 4: AI Analysis
+    Backend->>AI: Analyze content
+    AI->>AI: Misinformation Detection
+    AI->>AI: Adult Content Check
+    AI->>AI: Fact-Check Claims
+    AI-->>Backend: Analysis results
+    Backend-->>Hook: SSE: Processing complete
     
-    Hook-->>User: Success notification
+    Hook-->>User: ✅ Success notification
 ```
 
 ### Fact-Check Verification Pipeline
